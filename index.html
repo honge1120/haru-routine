@@ -58,6 +58,8 @@
       -webkit-font-smoothing: antialiased;
       overscroll-behavior-y: none;
       touch-action: manipulation;
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     /* Desktop phone frame vs Mobile full-bleed */
@@ -743,28 +745,49 @@
     .cal-day {
       width: 100%;
       min-width: 0;
-      min-height: 52px;
-      border-radius: 12px;
+      min-height: 62px;
+      border-radius: 14px;
       border: 1.5px solid transparent;
       background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: calc(13px * var(--fs-scale));
-      font-weight: 700;
+      gap: 4px;
+      font-size: calc(14.5px * var(--fs-scale));
+      font-weight: 800;
       color: var(--text-primary);
       cursor: pointer;
-      padding: 4px 2px;
+      padding: 5px 2px;
     }
     .cal-icons {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      min-height: 16px;
+      min-height: 22px;
       line-height: 1;
+    }
+    .cal-legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .cal-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #F6F8FA;
+      border: 1px solid #E5E8EB;
+      font-size: calc(13.5px * var(--fs-scale));
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
 
     .cal-day.today {
@@ -867,6 +890,86 @@
       color: #B45309;
     }
 
+    .care-status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .care-pill {
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: calc(11.5px * var(--fs-scale));
+      font-weight: 800;
+      background: #F3F4F6;
+      color: var(--text-muted);
+      border: 1px solid #E5E8EB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .care-pill.active {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border-color: #A7F3D0;
+    }
+    .footprint-banner {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: calc(13px * var(--fs-scale));
+      font-weight: 700;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .family-pots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .family-pot-card {
+      border: 1.5px solid var(--border);
+      background: #FAFBFC;
+      border-radius: 16px;
+      padding: 11px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .family-pot-card:active { transform: scale(0.96); }
+    .family-pot-card.thirsty {
+      background: #FFF5F5;
+      border-color: #FDA4AF;
+    }
+    .family-pot-card.happy {
+      background: #F0FDF4;
+      border-color: #86EFAC;
+    }
+    .pot-bubble {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #FFE4E6;
+      color: #E11D48;
+      white-space: nowrap;
+    }
+    .family-pot-card.happy .pot-bubble {
+      background: #DCFCE7;
+      color: #15803D;
+    }
     .garden-tools-row {
       display: flex;
       gap: 6px;
@@ -940,6 +1043,88 @@
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
+    }
+
+    @keyframes fxPop {
+      0% { opacity: 0; transform: translate(-50%, -40%) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -54%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -68%) scale(0.95); }
+    }
+    @keyframes canvasBounce {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.025); }
+      70% { transform: scale(0.99); }
+    }
+    .garden-canvas-wrap.fx-bounce {
+      animation: canvasBounce 0.45s ease;
+    }
+    .garden-fx-overlay {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--emerald);
+      border-radius: 20px;
+      padding: 12px 18px;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      animation: fxPop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .care-dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 8px;
+      gap: 8px;
+    }
+    .care-action-dock {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .care-action-btn {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 4px 10px;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .care-action-btn:active { transform: scale(0.94); }
+    .care-action-btn.done {
+      background: #ECFDF5;
+      border-color: var(--emerald);
+    }
+    .care-action-name {
+      font-size: calc(13px * var(--fs-scale));
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .care-action-state {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: var(--text-secondary);
+    }
+    .care-action-btn.done .care-action-state {
+      background: var(--emerald);
+      color: #FFFFFF;
     }
 
     .plant-slot {
@@ -1087,21 +1272,59 @@
       transform: translate(-50%, 0);
     }
 
-    /* Floating Toast */
+    /* Weekly habit visual bar (Family Report) */
+    .week-habit-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0 14px;
+    }
+    .week-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .week-bar-track {
+      width: 100%;
+      height: 54px;
+      background: #EEF2F5;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 3px;
+    }
+    .week-bar-fill {
+      width: 100%;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #34D399, #10B981);
+      transition: height 0.35s ease;
+    }
+    .week-day-lbl {
+      font-size: calc(12px * var(--fs-scale));
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Floating Toast - full screen width */
     .toast {
       position: fixed;
-      bottom: calc(82px + var(--safe-bottom));
+      bottom: calc(84px + var(--safe-bottom));
       left: 50%;
       transform: translate(-50%, 24px);
       opacity: 0;
       pointer-events: none;
-      background: rgba(25, 31, 40, 0.92);
+      background: rgba(25, 31, 40, 0.94);
       color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: calc(13.5px * var(--fs-scale));
+      width: calc(100% - 28px);
+      max-width: 412px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: calc(14.5px * var(--fs-scale));
       font-weight: 700;
-      max-width: calc(100% - 32px);
+      line-height: 1.45;
+      word-break: keep-all;
       text-align: center;
       box-shadow: var(--shadow-float);
       z-index: 85;
@@ -1407,7 +1630,10 @@
         sun: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.8" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/></svg>',
         sparkle: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 13.8 9.2 19.5 11l-5.7 1.8L12 18.5l-1.8-5.7L4.5 11l5.7-1.8L12 3.5Z" fill="#FEF08A" stroke="#D97706" stroke-width="1.7" stroke-linejoin="round"/></svg>',
         book: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16.5H7.5A2.5 2.5 0 0 0 5 21V5.5Z" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19" stroke="#059669" stroke-width="1.8"/></svg>',
-        flower: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="16.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="14.8" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="9.2" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="7.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/></svg>'
+        flower: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="16.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="14.8" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="9.2" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="7.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/></svg>',
+        gift: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/><rect x="3" y="6.8" width="18" height="3.6" rx="1.4" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/><path d="M12 6.8V20M12 6.8c-1.8 0-3.2-1-3.2-2.2 0-1.1 1-1.8 2-1.4 1 .4 1.2 1.8 1.2 3.6Zm0 0c1.8 0 3.2-1 3.2-2.2 0-1.1-1-1.8-2-1.4-1 .4-1.2 1.8-1.2 3.6Z" stroke="#E11D48" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        thumbsUp: '<svg viewBox="0 0 24 24" fill="none"><path d="M7 11v8.5H4.8A1.3 1.3 0 0 1 3.5 18.2v-5.9A1.3 1.3 0 0 1 4.8 11H7Zm0 0 3.2-6.2a1.8 1.8 0 0 1 3.3.9V9.5h4.3a2 2 0 0 1 1.9 2.5l-1.3 5.5a2.4 2.4 0 0 1-2.3 2H7V11Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        calendarMini: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" fill="#EFF6FF" stroke="#3182F6" stroke-width="1.8"/><path d="M3.5 9.8h17M8 3.5v3M16 3.5v3" stroke="#3182F6" stroke-width="1.8" stroke-linecap="round"/></svg>'
       };
 
       function ico(name, size) {
@@ -1478,7 +1704,11 @@
         { id: 'sunflower', name: '해바라기', emoji: '🌻', cost: 2, desc: '활기찬 아침을 닮은 꽃', color: '#F59E0B' },
         { id: 'tulip', name: '분홍 튤립', emoji: '🌷', cost: 2, desc: '가족의 마음을 전하는 꽃', color: '#EC4899' },
         { id: 'lavender', name: '라벤더', emoji: '🪻', cost: 3, desc: '편안한 휴식을 주는 향기', color: '#8B5CF6' },
-        { id: 'daisy', name: '하얀 데이지', emoji: '🌼', cost: 2, desc: '맑고 단정한 하루의 기록', color: '#EAB308' }
+        { id: 'daisy', name: '하얀 데이지', emoji: '🌼', cost: 2, desc: '맑고 단정한 하루의 기록', color: '#EAB308' },
+        { id: 'hydrangea', name: '하늘 수국', emoji: '💐', cost: 3, desc: '풍성하고 포근한 꽃다발', color: '#38BDF8' },
+        { id: 'rose', name: '빨간 장미', emoji: '🌹', cost: 3, desc: '열정과 사랑을 담은 꽃', color: '#E11D48' },
+        { id: 'clover', name: '네잎클로버', emoji: '🍀', cost: 2, desc: '오늘 하루 작은 행운 선물', color: '#16A34A' },
+        { id: 'hibiscus', name: '무궁화', emoji: '🌺', cost: 3, desc: '매일 새롭게 피어나는 꽃', color: '#EC4899' }
       ];
 
       const RARE_FLOWERS = [
@@ -1488,10 +1718,23 @@
       ];
 
       const PROPS_CATALOG = [
-        { id: 'bench', name: '나무 벤치', emoji: '🪑', sunCost: 15, x: 75, y: 176 },
-        { id: 'lamp', name: '정원등', emoji: '🏮', sunCost: 20, x: 315, y: 150 },
-        { id: 'birdhouse', name: '작은 새집', emoji: '🏡', sunCost: 25, x: 325, y: 196 },
-        { id: 'pond', name: '연못 돌다리', emoji: '🪨', sunCost: 30, x: 195, y: 206 }
+        { id: 'bench', name: '나무 벤치', emoji: '🪑', sunCost: 15, x: 56, y: 176, msg: '벤치에 잠시 앉아 햇살을 쬐고 가세요.' },
+        { id: 'lamp', name: '정원등', emoji: '🏮', sunCost: 20, x: 324, y: 146, msg: '은은한 정원등이 밤길을 따뜻하게 밝혀줘요.' },
+        { id: 'birdhouse', name: '작은 새집', emoji: '🏡', sunCost: 25, x: 332, y: 196, msg: '짹짹! 작은 참새가 정원에 놀러 왔어요.' },
+        { id: 'pond', name: '연못 돌다리', emoji: '🪨', sunCost: 30, x: 192, y: 218, msg: '졸졸 흐르는 물소리에 마음이 편안해져요.' },
+        { id: 'cat', name: '낮잠 고양이', emoji: '🐈', sunCost: 25, x: 96, y: 216, msg: '야옹~ 고양이가 햇살 아래에서 기지개를 켜요!' },
+        { id: 'mailbox', name: '빨간 우체통', emoji: '📮', sunCost: 20, x: 46, y: 146, msg: '가족의 따뜻한 안부 편지가 차곡차곡 쌓여요.' },
+        { id: 'fountain', name: '작은 분수', emoji: '⛲', sunCost: 35, x: 282, y: 214, msg: '시원한 분수 물방울이 정원을 촉촉하게 적셔요!' },
+        { id: 'pinwheel', name: '바람개비', emoji: '🎐', sunCost: 15, x: 240, y: 138, msg: '산들바람에 바람개비가 빙글빙글 돌고 있어요.' }
+      ];
+
+      const HUMOR_NAGS = [
+        { id: 'warm', short: '🧣 내복·겉옷 단속', emoji: '🧣', text: '내복 입어라! 멋 부리다 감기 걸리면 엄마만 고생이다!' },
+        { id: 'meal', short: '🍚 밥심 잔소리', emoji: '🍚', text: '또 대충 때웠지? 밥심으로 살아야지, 국에 밥 말아 먹어!' },
+        { id: 'healthy', short: '🥦 배달 금지령', emoji: '🥦', text: '배달 그만 시켜! 풀 좀 씹고 몸에 좋은 영양제 챙겨!' },
+        { id: 'curfew', short: '🌙 신데렐라 통금', emoji: '🌙', text: '일찍 좀 다녀라! 신데렐라도 12시 전엔 들어간다!' },
+        { id: 'water', short: '💧 커피 압수·물 보급', emoji: '💧', text: '커피만 마시지 말고 맹물 좀 들이켜! 화분보다 네가 더 목마르다!' },
+        { id: 'sleep', short: '🛌 폰 압수·취침령', emoji: '🛌', text: '휴대폰 그만 보고 얼른 자! 내일 아침에 또 피곤하다 할 거지?' }
       ];
 
       const GARDEN_LEVELS = [
@@ -1601,7 +1844,18 @@
               { id: 's3', flowerId: 'lavender', stage: 1, x: 265, y: 155 }
             ],
             ownedProps: [],
-            rareUnlocked: []
+            rareUnlocked: [],
+            nagWaterCount: 3,
+            weedActive: true,
+            beeActive: false,
+            goldenBoost: false,
+            careDone: { water: false, nutrient: false, sun: false, pet: false },
+            footprintNote: '딸 지영이가 어제 몰래 잡초를 뽑고 갔어요!',
+            familyPots: [
+              { id: 'pot_mom', owner: '엄마 (나)', emoji: '🌷', status: '생기 가득', thirsty: false, lastNote: '오늘도 차근차근 잘 챙기고 있어요' },
+              { id: 'pot_daughter', owner: '딸 지영', emoji: '🌻', status: '야근 시들💦', thirsty: true, lastNote: '이틀째 바빠서 물이 부족해요!' },
+              { id: 'pot_son', owner: '아들 민수', emoji: '🍀', status: '배달 과다💦', thirsty: true, lastNote: '밥 잘 챙겨 먹었는지 잔소리 필요!' }
+            ]
           },
           notifications: {
             med: true,
@@ -1619,7 +1873,12 @@
           const parsed = JSON.parse(raw);
           const def = createDefaultState();
           return Object.assign({}, def, parsed, {
-            garden: Object.assign({}, def.garden, parsed.garden || {}),
+            garden: Object.assign({}, def.garden, parsed.garden || {}, {
+              careDone: Object.assign({}, def.garden.careDone, (parsed.garden && parsed.garden.careDone) || {}),
+              familyPots: (parsed.garden && Array.isArray(parsed.garden.familyPots) && parsed.garden.familyPots.length)
+                ? parsed.garden.familyPots
+                : def.garden.familyPots
+            }),
             notifications: Object.assign({}, def.notifications, parsed.notifications || {}),
             condition: Object.assign({}, def.condition, parsed.condition || {}),
             familyStatus: Object.assign({}, def.familyStatus, parsed.familyStatus || {})
@@ -1633,6 +1892,8 @@
       let toastTimer = null;
       let pushTimer = null;
       let stretchInterval = null;
+      let activeGardenFx = null;
+      let gardenFxTimer = null;
 
       function saveState() {
         try {
@@ -1875,10 +2136,14 @@
             </div>
             <div class="reply-label">이모티콘으로 간편 답장 보내기</div>
             <div class="quick-reply-grid">
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="💊" data-text="잘 챙겼어">${ico('pill', 18)} 잘 챙겼어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="💊" data-text="약 잘 챙겼어">${ico('pill', 18)} 약 잘 챙겼어</button>
               <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="😊" data-text="컨디션 좋아">${ico('smile', 18)} 컨디션 좋아</button>
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🍚" data-text="밥 꼭 먹어">${ico('rice', 18)} 밥 꼭 먹어</button>
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="❤️" data-text="고마워">${ico('heart', 18)} 고마워</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🚶" data-text="산책 다녀왔어">${ico('exercise', 18)} 산책 다녀왔어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="💧" data-text="물 한 잔 마셨어">${ico('water', 18)} 물 마셨어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🍚" data-text="밥 꼭 챙겨 먹어">${ico('rice', 18)} 밥 꼭 먹어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="☕" data-text="차 한잔하며 쉬는 중">${ico('friends', 18)} 차 마시는 중</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🌷" data-text="보고 싶구나">${ico('flower', 18)} 보고 싶어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="❤️" data-text="항상 고맙고 사랑해">${ico('heart', 18)} 고마워·사랑해</button>
             </div>
             <div class="sent-log">
               ${recentReplies.map(m => `
@@ -1932,7 +2197,7 @@
             const isToday = dk === todayKey;
             const isSel = dk === state.selectedDate;
             const dayEvents = eventsByDate[dk] || [];
-            const dayIcons = Array.from(new Set(dayEvents.map(ev => getEventCategoryMeta(ev.category, ev.title).svgKey))).slice(0, 2).map(k => ico(k, 14));
+            const dayIcons = Array.from(new Set(dayEvents.map(ev => getEventCategoryMeta(ev.category, ev.title).svgKey))).slice(0, 2).map(k => ico(k, 20));
             cells += `
               <button type="button" class="cal-day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-action="select-date" data-date="${dk}">
                 <span>${d}</span>
@@ -1955,13 +2220,13 @@
                 <button type="button" class="cal-nav-btn" data-action="cal-next" aria-label="다음 달">›</button>
               </div>
               <div class="cal-grid">${cells}</div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px;font-size:11.5px;color:var(--text-muted);">
-                <span style="display:inline-flex;align-items:center;gap:3px;"><span class="cal-dot-green"></span>루틴 달성</span>
-                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('hospital', 14)} 병원</span>
-                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('pill', 14)} 약국·약</span>
-                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('exercise', 14)} 운동</span>
-                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('friends', 14)} 친구</span>
-                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('family', 14)} 가족</span>
+              <div class="cal-legend">
+                <span class="cal-legend-chip"><span class="cal-dot-green" style="width:8px;height:8px;"></span>루틴 달성</span>
+                <span class="cal-legend-chip">${ico('hospital', 18)} 병원</span>
+                <span class="cal-legend-chip">${ico('pill', 18)} 약국·약타기</span>
+                <span class="cal-legend-chip">${ico('exercise', 18)} 운동</span>
+                <span class="cal-legend-chip">${ico('friends', 18)} 친구 약속</span>
+                <span class="cal-legend-chip">${ico('family', 18)} 가족 모임</span>
               </div>
             </section>
 
@@ -2124,7 +2389,7 @@
         const propsSvg = state.garden.ownedProps.map(pid => {
           const prop = PROPS_CATALOG.find(p => p.id === pid);
           if (!prop) return '';
-          return `<text x="${prop.x}" y="${prop.y}" text-anchor="middle" font-size="28">${prop.emoji}</text>`;
+          return `<g class="plant-slot" data-action="tap-prop" data-id="${prop.id}"><text x="${prop.x}" y="${prop.y}" text-anchor="middle" font-size="28">${prop.emoji}</text></g>`;
         }).join('');
 
         return `
@@ -2145,6 +2410,9 @@
             <path d="M150 240 Q188 188 212 132 Q228 188 265 240 Z" fill="#FDE68A" opacity="0.52"/>
             ${propsSvg}
             ${flowerVisuals}
+            ${state.garden.weedActive ? `<g class="plant-slot" data-action="pull-weed"><circle cx="52" cy="212" r="17" fill="rgba(255,255,255,0.75)"/><text x="52" y="218" text-anchor="middle" font-size="22">🌿</text><text x="52" y="234" text-anchor="middle" font-size="10" font-weight="800" fill="#14532D">잡초 톡!</text></g>` : ''}
+            ${state.garden.beeActive ? `<g class="plant-slot anim-butterfly" data-action="tap-bee"><circle cx="292" cy="96" r="18" fill="rgba(254,243,199,0.9)"/><text x="292" y="102" text-anchor="middle" font-size="22">🐝</text><text x="292" y="120" text-anchor="middle" font-size="10" font-weight="800" fill="#92400E">꿀벌 톡!</text></g>` : ''}
+            ${state.garden.goldenBoost ? `<text x="190" y="126" text-anchor="middle" font-size="16">✨✨✨</text>` : ''}
           </svg>
         `;
       }
@@ -2199,7 +2467,50 @@
               <div class="progress-fill" style="width:${xpPct}%;"></div>
             </div>
 
+            <div class="care-status-grid">
+              <div class="care-pill ${state.meds.some(m => m.done) ? 'active' : ''}">
+                ${ico('pill', 16)}
+                <span>복약·영양</span>
+              </div>
+              <div class="care-pill ${state.routines.some(r => r.type === 'check' && r.done) ? 'active' : ''}">
+                ${ico('water', 16)}
+                <span>물·이슬</span>
+              </div>
+              <div class="care-pill ${state.routines.some(r => r.type === 'timer' && r.done) ? 'active' : ''}">
+                ${ico('exercise', 16)}
+                <span>운동·꿀벌</span>
+              </div>
+              <div class="care-pill ${state.routines.some(r => (r.type === 'voice' || r.type === 'photo') && r.done) ? 'active' : ''}">
+                ${ico('flower', 16)}
+                <span>감성·희귀</span>
+              </div>
+            </div>
+
+            ${state.garden.footprintNote ? `
+              <div class="footprint-banner">
+                <span>👣</span>
+                <span>${escapeHtml(state.garden.footprintNote)}</span>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:calc(14.5px * var(--fs-scale));">🪴 우리 가족 화분 (눌러서 잔소리 물주기)</strong>
+                <span class="pill-badge pill-amber">🚿 잔소리 ${state.garden.nagWaterCount}회</span>
+              </div>
+              <div class="family-pots-grid">
+                ${state.garden.familyPots.map(pot => `
+                  <button type="button" class="family-pot-card ${pot.thirsty ? 'thirsty' : 'happy'}" data-action="open-family-pot" data-id="${pot.id}">
+                    <span style="font-size:26px;line-height:1;">${pot.emoji}</span>
+                    <strong style="font-size:calc(13px * var(--fs-scale));color:var(--text-primary);">${escapeHtml(pot.owner)}</strong>
+                    <span class="pot-bubble">${escapeHtml(pot.status)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
             <div class="garden-tools-row">
+              <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#FFFBEB;border-color:#FDE68A;color:#B45309;" data-action="lucky-gift">${ico('gift', 16)} 행운 선물함</button>
               <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="auto-arrange">${ico('sparkle', 16)} 자동 배치</button>
               <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="open-album">${ico('book', 16)} 정원 앨범 (${state.garden.rareUnlocked.length})</button>
               <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="demo-7days">${ico('flower', 16)} 7일 연속 체험</button>
@@ -2211,10 +2522,52 @@
               <button type="button" class="theme-pill ${state.garden.theme === 'starlight' ? 'active' : ''}" data-action="set-theme" data-val="starlight">✨ 별빛 정원</button>
             </div>
 
-            <div class="garden-canvas-wrap">
+            <div class="garden-canvas-wrap ${activeGardenFx ? 'fx-bounce' : ''}">
               ${renderGardenSvg()}
-              <div class="garden-hint">꽃을 톡 누르면 💧1개로 쑥쑥 자라요</div>
+              ${activeGardenFx ? `
+                <div class="garden-fx-overlay">
+                  <span style="font-size:26px;line-height:1;">${activeGardenFx.emoji}</span>
+                  <div>
+                    <div style="font-size:14.5px;font-weight:800;color:var(--emerald-dark);">${escapeHtml(activeGardenFx.title)}</div>
+                    <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">${escapeHtml(activeGardenFx.sub)}</div>
+                  </div>
+                </div>
+              ` : ''}
+              <div class="garden-hint">아래 버튼이나 화단을 톡 눌러 바로 돌봐주세요</div>
             </div>
+
+            ${(() => {
+              const cd = state.garden.careDone || {};
+              const doneCnt = ['water', 'nutrient', 'sun', 'pet'].filter(k => cd[k]).length;
+              return `
+                <div class="care-dock-header">
+                  <strong style="font-size:calc(14.5px * var(--fs-scale));">🌱 오늘 화분 돌보기 액션</strong>
+                  <span class="pill-badge ${doneCnt === 4 ? 'pill-emerald' : 'pill-blue'}">${doneCnt} / 4 완료</span>
+                </div>
+                <div class="care-action-dock">
+                  <button type="button" class="care-action-btn ${cd.water ? 'done' : ''}" data-action="garden-care" data-kind="water">
+                    ${ico('water', 24)}
+                    <span class="care-action-name">물 주기</span>
+                    <span class="care-action-state">${cd.water ? '✓ 했어요' : '💧 1개'}</span>
+                  </button>
+                  <button type="button" class="care-action-btn ${cd.nutrient ? 'done' : ''}" data-action="garden-care" data-kind="nutrient">
+                    ${ico('pill', 24)}
+                    <span class="care-action-name">영양 주기</span>
+                    <span class="care-action-state">${cd.nutrient ? '✓ 했어요' : '☀️ 5개'}</span>
+                  </button>
+                  <button type="button" class="care-action-btn ${cd.sun ? 'done' : ''}" data-action="garden-care" data-kind="sun">
+                    ${ico('sun', 24)}
+                    <span class="care-action-name">햇살 쬐기</span>
+                    <span class="care-action-state">${cd.sun ? '✓ 했어요' : '무료'}</span>
+                  </button>
+                  <button type="button" class="care-action-btn ${cd.pet ? 'done' : ''}" data-action="garden-care" data-kind="pet">
+                    ${ico('heart', 24)}
+                    <span class="care-action-name">쓰다듬기</span>
+                    <span class="care-action-state">${cd.pet ? '✓ 했어요' : '무료'}</span>
+                  </button>
+                </div>
+              `;
+            })()}
           </section>
 
           <section class="card">
@@ -2230,8 +2583,13 @@
       function renderFamilyMode() {
         const { pct } = getProgressStats();
         const medDone = state.meds.filter(m => m.done).length;
+        const routineDone = state.routines.filter(r => r.done).length;
+        const routinePct = state.routines.length ? Math.round((routineDone / state.routines.length) * 100) : 0;
         const upcoming = getUpcomingEvent();
         const parentMsgs = state.messages.filter(m => m.from === 'parent').slice(-3).reverse();
+        const weekLabels = ['월', '화', '수', '목', '금', '토', '오늘'];
+        const weekVals = [85, 100, 75, 100, 90, 80, Math.max(15, pct)];
+        const routineIconMap = { check: 'water', timer: 'stretch', voice: 'mic', photo: 'camera' };
 
         return `
           <section class="card">
@@ -2267,10 +2625,14 @@
             </div>
             <div class="reply-label" style="margin-top:12px;">어머니께 이모티콘으로 안부 보내기</div>
             <div class="quick-reply-grid">
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💚" data-text="안심돼요">💚 안심돼요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🚶" data-text="산책 멋져요">🚶 산책 멋져요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="☕" data-text="푹 쉬세요">☕ 푹 쉬세요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="❤️" data-text="사랑해요">❤️ 사랑해요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💚" data-text="안심돼요">${ico('sprout', 18)} 안심돼요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🚶" data-text="산책 멋져요">${ico('exercise', 18)} 산책 멋져요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💧" data-text="물 꼭 드세요">${ico('water', 18)} 물 꼭 드세요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="☕" data-text="푹 쉬세요">${ico('friends', 18)} 푹 쉬세요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="👍" data-text="꾸준해서 최고예요">${ico('thumbsUp', 18)} 최고예요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="📅" data-text="이번 주말에 봬요">${ico('calendarMini', 18)} 주말에 봬요</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🌸" data-text="오늘도 파이팅!">${ico('flower', 18)} 오늘도 파이팅</button>
+              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="❤️" data-text="항상 사랑해요">${ico('heart', 18)} 사랑해요</button>
             </div>
           </section>
 
@@ -2296,7 +2658,54 @@
           </section>
 
           <section class="card">
-            <h2 class="card-title" style="margin-bottom:10px;">${ico('heartMail', 20)} 어머니가 보내신 최근 답장</h2>
+            <div class="card-header">
+              <h2 class="card-title">${ico('exercise', 20)} 운동 · 건강 루틴화 현황</h2>
+              <span class="pill-badge pill-emerald">오늘 ${routineDone} / ${state.routines.length} (${routinePct}%)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <span class="pill-badge pill-amber">${ico('flame', 14)} 연속 ${state.streakDays}일째 유지 중</span>
+              <span class="pill-badge pill-blue">${ico('chart', 14)} 이번 달 평균 ${state.monthlyRate}%</span>
+            </div>
+            <div class="week-habit-grid">
+              ${weekLabels.map((lbl, idx) => `
+                <div class="week-day-col">
+                  <div class="week-bar-track">
+                    <div class="week-bar-fill" style="height:${weekVals[idx]}%;opacity:${idx === 6 ? '1' : '0.78'};"></div>
+                  </div>
+                  <span class="week-day-lbl" style="${idx === 6 ? 'color:var(--emerald-dark);font-weight:800;' : ''}">${lbl}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="item-list">
+              ${state.routines.map(r => `
+                <div class="list-row ${r.done ? 'done' : ''}">
+                  <div class="row-left">
+                    <div class="row-icon" style="background:${r.done ? '#D1FAE5' : '#F3F4F6'};">${ico(routineIconMap[r.type] || 'sprout', 20)}</div>
+                    <div class="row-text">
+                      <div class="row-title">${escapeHtml(r.title)}</div>
+                      <div class="row-sub">${escapeHtml(r.category)} · ${escapeHtml(r.durationLabel)}${r.note ? ' · “' + escapeHtml(r.note) + '”' : ''}</div>
+                    </div>
+                  </div>
+                  <span class="pill-badge ${r.done ? 'pill-emerald' : 'pill-amber'}">${r.done ? (escapeHtml(r.doneTime) || '완료') : '진행 전'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="card" style="background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 100%);border-color:#BBF7D0;">
+            <div class="card-header">
+              <h2 class="card-title">${ico('sprout', 20)} 어머니 화단 몰래 도와드리기</h2>
+              <span class="pill-badge pill-emerald">👣 발자국 남기기</span>
+            </div>
+            <p class="card-sub" style="margin-bottom:12px;">몰래 잡초를 뽑거나 황금 거름을 뿌려두면, 어머니가 정원에 들어왔을 때 깜짝 발자국을 발견하세요.</p>
+            <div class="quick-reply-grid">
+              <button type="button" class="quick-reply-btn" data-action="family-help-weed">${ico('sprout', 18)} 몰래 잡초 뽑기</button>
+              <button type="button" class="quick-reply-btn" data-action="family-help-fertilizer">${ico('sparkle', 18)} 황금 거름 뿌리기</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">${ico('heartMail', 20)} 어머니가 보내신 답장 · 잔소리</h2>
             ${parentMsgs.length ? `
               <div class="item-list">
                 ${parentMsgs.map(m => `
@@ -2670,6 +3079,44 @@
         });
       }
 
+      function openFamilyPotModal(potId) {
+        const pot = state.garden.familyPots.find(p => p.id === potId);
+        if (!pot) return;
+        if (pot.id === 'pot_mom') {
+          openModal('🌷 엄마 화분 상태', `
+            <p class="card-sub" style="margin-bottom:12px;">오늘의 건강 활동이 엄마 화분에 바로 반영되고 있어요!</p>
+            <div class="list-row done" style="margin-bottom:10px;">
+              <div class="row-left">
+                <div class="row-icon" style="background:#D1FAE5;">${ico('sprout', 22)}</div>
+                <div class="row-text">
+                  <div class="row-title">${escapeHtml(pot.owner)} · ${escapeHtml(pot.status)}</div>
+                  <div class="row-sub">복약·물·운동·기록을 채울수록 잔소리 물뿌리개도 충전돼요.</div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="full-submit-btn" id="closeMomPotBtn">확인했어요</button>
+          `);
+          document.getElementById('closeMomPotBtn').addEventListener('click', closeModal);
+          return;
+        }
+
+        const nagButtons = HUMOR_NAGS.map(n => `
+          <button type="button" class="quick-reply-btn" style="flex-direction:column;align-items:flex-start;padding:12px;text-align:left;gap:4px;" data-action="send-humor-nag" data-pot="${pot.id}" data-nag="${n.id}">
+            <span style="font-size:14px;font-weight:800;">${n.short}</span>
+            <span style="font-size:12px;font-weight:600;color:var(--text-secondary);line-height:1.35;">“${n.text}”</span>
+          </button>
+        `).join('');
+
+        openModal('🚿 ' + pot.owner + ' 화분에 잔소리 물주기', `
+          <div class="footprint-banner" style="margin-top:0;margin-bottom:12px;">
+            <span>${pot.emoji}</span>
+            <span>${escapeHtml(pot.lastNote)} (남은 물뿌리개: <strong>${state.garden.nagWaterCount}회</strong>)</span>
+          </div>
+          <div class="reply-label">유쾌한 엄마 잔소리를 골라 화분을 살려주세요!</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${nagButtons}</div>
+        `);
+      }
+
       function openAlbumModal() {
         const html = RARE_FLOWERS.map(rf => {
           const unlocked = state.garden.rareUnlocked.includes(rf.id);
@@ -2700,9 +3147,20 @@
         r.doneTime = formatNowTime();
         if (note) r.note = note;
         if (!wasDone) {
+          state.garden.nagWaterCount += 1;
+          let extraMsg = '💧+1 · 잔소리 물뿌리개 +1 충전!';
+          if (r.type === 'timer') {
+            state.garden.beeActive = true;
+            extraMsg = '햇살과 꿀벌🐝이 정원에 날아왔어요! (잔소리 +1)';
+          } else if (r.type === 'check') {
+            extraMsg = '촉촉 이슬💧이 화분에 스며들었어요! (잔소리 +1)';
+          } else if (r.type === 'voice' || r.type === 'photo') {
+            state.garden.goldenBoost = true;
+            extraMsg = '행복 음표🎵가 화분에 떴어요! 희귀 꽃 확률 UP!';
+          }
           addGardenReward(1, 5, 12);
           popFloatingHeart('🌿');
-          showToast('✓ ' + r.title + ' 완료! 💧+1 ☀️+5');
+          showToast('✓ ' + r.title + ' 완료! ' + extraMsg);
         }
         checkRareUnlocks();
         render();
@@ -2755,9 +3213,12 @@
           if (med.done) {
             med.doneTime = formatNowTime();
             if (med.daysLeft > 0) med.daysLeft -= 1;
+            state.garden.nagWaterCount += 1;
+            const momPot = state.garden.familyPots.find(p => p.id === 'pot_mom');
+            if (momPot) { momPot.status = '영양 듬뿍✨'; momPot.thirsty = false; }
             addGardenReward(1, 5, 12);
             popFloatingHeart('💊');
-            showToast('💊 ' + med.name + ' 복용 완료! 물방울 +1');
+            showToast('💊 ' + med.name + ' 완료! 엄마 화분에 튼튼 영양제 + 잔소리 물뿌리개 1회 충전!');
           } else {
             med.doneTime = '';
             med.daysLeft += 1;
@@ -2879,6 +3340,131 @@
           addGardenReward(0, 0, 20);
           render();
           showToast(p.emoji + ' ' + p.name + '을(를) 정원에 놓았어요!');
+        } else if (action === 'open-family-pot') {
+          openFamilyPotModal(target.dataset.id);
+        } else if (action === 'send-humor-nag') {
+          const pot = state.garden.familyPots.find(p => p.id === target.dataset.pot);
+          const nag = HUMOR_NAGS.find(n => n.id === target.dataset.nag);
+          if (!pot || !nag) return;
+          if (state.garden.nagWaterCount < 1) {
+            showToast('잔소리 물뿌리개가 부족해요! 복약이나 운동을 완료하면 충전돼요.');
+            return;
+          }
+          state.garden.nagWaterCount -= 1;
+          pot.thirsty = false;
+          pot.status = '살아났어요!💚';
+          pot.lastNote = '어머니 잔소리 듣고 기운이 펄펄 나요!';
+          state.messages.push({
+            id: 'm_' + Date.now(),
+            from: 'parent',
+            sender: '어머니 (잔소리 물뿌리개)',
+            emoji: nag.emoji,
+            text: '[' + pot.owner + '에게] ' + nag.text,
+            time: formatNowTime()
+          });
+          addGardenReward(0, 6, 15);
+          popFloatingHeart(nag.emoji);
+          closeModal();
+          render();
+          showToast('🚿 ' + pot.owner + ' 화분이 벌떡 살아났어요! “' + nag.text + '”');
+        } else if (action === 'garden-care') {
+          const kind = target.dataset.kind;
+          if (!state.garden.careDone) state.garden.careDone = { water: false, nutrient: false, sun: false, pet: false };
+          let fx = null;
+
+          if (kind === 'water') {
+            if (state.garden.drops < 1) {
+              showToast('물방울이 부족해요. 루틴을 완료하거나 체험용 +3을 눌러보세요.');
+              return;
+            }
+            state.garden.drops -= 1;
+            const growTarget = state.garden.slots.find(s => s.stage < 3);
+            if (growTarget) growTarget.stage += 1;
+            state.garden.careDone.water = true;
+            addGardenReward(0, 4, 18);
+            fx = { emoji: '💧', title: '물 주기 완료! ✓', sub: growTarget ? '화분이 한 단계 쑥 자랐어요 (+18 XP)' : '촉촉하게 적셔 햇살 +4!' };
+            popFloatingHeart('💧');
+          } else if (kind === 'nutrient') {
+            if (state.garden.sun < 5) {
+              showToast('영양제를 주려면 햇살 5개가 필요해요.');
+              return;
+            }
+            state.garden.sun -= 5;
+            state.garden.goldenBoost = true;
+            state.garden.careDone.nutrient = true;
+            addGardenReward(0, 0, 25);
+            fx = { emoji: '💊', title: '영양 주기 완료! ✓', sub: '잎이 튼튼 반짝여요 (+25 XP)' };
+            popFloatingHeart('✨');
+          } else if (kind === 'sun') {
+            const firstTime = !state.garden.careDone.sun;
+            state.garden.careDone.sun = true;
+            if (firstTime) addGardenReward(0, 5, 12);
+            fx = { emoji: '☀️', title: '햇살 쬐기 완료! ✓', sub: firstTime ? '따뜻한 햇살 +5 · 경험치 +12' : '화분이 따스하게 기지개를 켜요' };
+            popFloatingHeart('☀️');
+          } else if (kind === 'pet') {
+            const firstTime = !state.garden.careDone.pet;
+            state.garden.careDone.pet = true;
+            if (firstTime) addGardenReward(1, 0, 10);
+            const momPot = state.garden.familyPots.find(p => p.id === 'pot_mom');
+            if (momPot) momPot.status = '기분 최고💕';
+            fx = { emoji: '💕', title: '쓰다듬기 완료! ✓', sub: firstTime ? '기분 좋아져 물방울 +1 선물!' : '화분이 방긋 웃고 있어요' };
+            popFloatingHeart('💕');
+          }
+
+          activeGardenFx = fx;
+          clearTimeout(gardenFxTimer);
+          render();
+          if (fx) showToast(fx.emoji + ' ' + fx.title + ' ' + fx.sub);
+          gardenFxTimer = setTimeout(() => {
+            activeGardenFx = null;
+            const ov = document.querySelector('.garden-fx-overlay');
+            if (ov) ov.remove();
+          }, 1500);
+        } else if (action === 'pull-weed') {
+          state.garden.weedActive = false;
+          addGardenReward(1, 5, 10);
+          popFloatingHeart('🌿');
+          render();
+          showToast('🌿 화단 잡초를 쏙 뽑았어요! 물방울 +1 · 햇살 +5');
+        } else if (action === 'tap-bee') {
+          state.garden.beeActive = false;
+          addGardenReward(0, 10, 18);
+          popFloatingHeart('🐝');
+          render();
+          showToast('🐝 운동으로 찾아온 꿀벌이 꽃가루를 옮겨줬어요! 햇살 +10');
+        } else if (action === 'family-help-weed') {
+          state.garden.weedActive = false;
+          state.garden.footprintNote = state.familyStatus.name + '님이 몰래 어머니 화단의 잡초를 뽑고 갔어요! (' + formatNowTime() + ')';
+          state.unreadNotif = true;
+          addGardenReward(0, 6, 15);
+          popFloatingHeart('👣');
+          render();
+          showToast('🌿 어머니 화단 잡초를 몰래 뽑고 발자국을 남겼어요!');
+        } else if (action === 'family-help-fertilizer') {
+          state.garden.goldenBoost = true;
+          state.garden.footprintNote = state.familyStatus.name + '님이 몰래 황금 거름을 뿌리고 도망갔어요! (' + formatNowTime() + ')';
+          state.unreadNotif = true;
+          addGardenReward(1, 10, 20);
+          popFloatingHeart('✨');
+          render();
+          showToast('✨ 어머니 화단에 황금 거름을 뿌리고 발자국을 남겼어요!');
+        } else if (action === 'tap-prop') {
+          const prop = PROPS_CATALOG.find(p => p.id === target.dataset.id);
+          if (!prop) return;
+          popFloatingHeart(prop.emoji);
+          showToast(prop.emoji + ' ' + prop.msg);
+        } else if (action === 'lucky-gift') {
+          const prizes = [
+            { drops: 2, sun: 5, xp: 10, emoji: '💧', text: '행운 선물함에서 물방울 2개와 햇살 5개를 얻었어요!' },
+            { drops: 1, sun: 12, xp: 15, emoji: '☀️', text: '따뜻한 햇살 12개와 경험치 +15를 받았어요!' },
+            { drops: 3, sun: 0, xp: 12, emoji: '🍀', text: '네잎클로버 행운! 물방울 3개가 가득 채워졌어요!' },
+            { drops: 2, sun: 8, xp: 20, emoji: '🌸', text: '깜짝 정원 보너스! 경험치 +20과 물방울 2개를 드려요!' }
+          ];
+          const pick = prizes[Math.floor(Math.random() * prizes.length)];
+          addGardenReward(pick.drops, pick.sun, pick.xp);
+          popFloatingHeart(pick.emoji);
+          render();
+          showToast(pick.emoji + ' ' + pick.text);
         } else if (action === 'auto-arrange') {
           const base = [
             { x: 92, y: 158 }, { x: 190, y: 156 }, { x: 288, y: 158 },
