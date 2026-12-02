@@ -1,0 +1,3495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>하루정원 - 506070 건강한 하루</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F2F4F6',
+            surface: '#FFFFFF',
+            ink: {
+              DEFAULT: '#191F28',
+              secondary: '#6B7684',
+              muted: '#8B95A1'
+            },
+            accent: {
+              DEFAULT: '#00A86B',
+              dark: '#008F5A',
+              soft: '#E8F8F1'
+            },
+            coral: {
+              DEFAULT: '#F04452',
+              soft: '#FFF0F1'
+            },
+            divider: '#F2F4F6',
+            line: '#E5E8EB'
+          },
+          fontFamily: {
+            sans: ['"Pretendard"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif']
+          },
+          boxShadow: {
+            frame: '0 24px 64px -12px rgba(25, 31, 40, 0.18)',
+            sheet: '0 -8px 32px rgba(25, 31, 40, 0.08)',
+            toast: '0 10px 28px rgba(25, 31, 40, 0.22)',
+            push: '0 14px 36px rgba(25, 31, 40, 0.22)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E5E8EB;
+      color: #191F28;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 3-Part Fixed Viewport Phone Frame */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      height: min(820px, calc(100dvh - 40px));
+      background-color: #F2F4F6;
+      border-radius: 36px;
+      box-shadow: 0 24px 64px -12px rgba(25, 31, 40, 0.18);
+      border: 6px solid #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    @media (max-width: 480px) {
+      body { background-color: #F2F4F6; }
+      .phone-frame {
+        max-width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    .app-header { flex-shrink: 0; }
+    .app-scroll-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bottom-nav { flex-shrink: 0; }
+
+    /* Toast anchored inside .phone-frame */
+    .toast-bar {
+      position: absolute;
+      bottom: 84px;
+      left: 16px;
+      right: 16px;
+      transform: translateY(10px);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-bar.show { opacity: 1; transform: translateY(0); }
+    .toast-bar.family-pos { bottom: 24px; }
+
+    /* Smart Push Notification Banner anchored at top of .phone-frame */
+    .push-banner {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 210;
+      transform: translateY(-130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    .push-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Micro-Animations */
+    @keyframes pillTilt {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      50% { transform: rotate(8deg) scale(1.05); }
+    }
+    .anim-med { animation: pillTilt 3s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes waterBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .anim-water { animation: waterBob 2.4s ease-in-out infinite; }
+
+    @keyframes stretchSway {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.07) rotate(-5deg); }
+      70% { transform: scale(1.07) rotate(5deg); }
+    }
+    .anim-stretch { animation: stretchSway 2.8s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes micPulse {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.65; }
+      50% { transform: scaleY(1.15); opacity: 1; }
+    }
+    .anim-voice-bar1 { animation: micPulse 1.3s ease-in-out infinite; transform-origin: center; }
+    .anim-voice-bar2 { animation: micPulse 1.3s ease-in-out 0.25s infinite; transform-origin: center; }
+
+    @keyframes lensGlint {
+      0%, 82%, 100% { transform: scale(1); opacity: 1; }
+      90% { transform: scale(1.15); opacity: 0.6; }
+    }
+    .anim-photo-lens { animation: lensGlint 3.2s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes starPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(12deg) scale(1.08); }
+    }
+    .anim-custom { animation: starPulse 3.4s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes celebPop {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-celeb { animation: celebPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes medRipple {
+      0% { transform: scale(0.8); opacity: 0.75; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    .ripple-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 2px solid #00A86B;
+      animation: medRipple 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop { animation: heartPop 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes flowerBreeze {
+      0%, 100% { transform: rotate(-2.2deg); }
+      50% { transform: rotate(2.6deg); }
+    }
+    .flower-breeze { animation: flowerBreeze 3.6s ease-in-out infinite; transform-origin: bottom center; }
+
+    @keyframes goldenHalo {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+      50% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.95)); }
+    }
+    .rare-glow { animation: goldenHalo 2.4s ease-in-out infinite; }
+
+    @keyframes stickerPopIn {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+      70% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .sticker-pop { animation: stickerPopIn 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -40px) scale(1); }
+    }
+    .float-xp {
+      position: absolute;
+      pointer-events: none;
+      z-index: 40;
+      animation: floatUpFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes waterSplash {
+      0% { opacity: 0; transform: translate(-50%, -26px) scale(0.7); }
+      35% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
+    }
+    .water-splash {
+      position: absolute;
+      pointer-events: none;
+      z-index: 35;
+      animation: waterSplash 0.75s ease-out forwards;
+    }
+
+    @keyframes butterflyFlutter {
+      0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+      25% { transform: translate(16px, -10px) rotate(6deg); }
+      55% { transform: translate(-10px, -18px) rotate(-4deg); }
+      80% { transform: translate(10px, -6px) rotate(5deg); }
+    }
+    .butterfly-flutter { animation: butterflyFlutter 5.2s ease-in-out infinite; }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .star-twinkle { animation: starTwinkle 2.4s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes voiceWaveBar {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1.25); }
+    }
+    .bar-1 { animation: voiceWaveBar 0.7s ease-in-out infinite; }
+    .bar-2 { animation: voiceWaveBar 0.7s ease-in-out 0.12s infinite; }
+    .bar-3 { animation: voiceWaveBar 0.7s ease-in-out 0.24s infinite; }
+    .bar-4 { animation: voiceWaveBar 0.7s ease-in-out 0.36s infinite; }
+    .bar-5 { animation: voiceWaveBar 0.7s ease-in-out 0.48s infinite; }
+
+    @keyframes emoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .emo-float { animation: emoFloat 2.8s ease-in-out infinite; }
+
+    @keyframes emoBeat {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.1); }
+      60% { transform: scale(0.98); }
+    }
+    .emo-beat { animation: emoBeat 2.2s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes emoSteam {
+      0% { transform: translateY(2px); opacity: 0.25; }
+      50% { transform: translateY(-2px); opacity: 0.9; }
+      100% { transform: translateY(-5px); opacity: 0.2; }
+    }
+    .emo-steam { animation: emoSteam 2.2s ease-in-out infinite; }
+
+    @keyframes emoPop {
+      0% { transform: scale(0.84); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .emo-pop { animation: emoPop 0.34s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Smooth item movement for Auto-Arrange & Tap-to-Move */
+    .garden-item-smooth {
+      transition: left 0.38s cubic-bezier(0.16, 1, 0.3, 1), top 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Strict 3-Part Viewport Phone Frame -->
+  <div id="phone-frame" class="phone-frame">
+
+    <!-- (1) Fixed Top App Header -->
+    <header id="app-header" class="app-header bg-surface/95 backdrop-blur-md border-b border-line px-4 py-2.5 flex items-center justify-between gap-2 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>
+        <span id="header-title" class="text-[16px] font-bold text-ink tracking-tight truncate">하루정원</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Smart Notification Bell Button -->
+        <button type="button" onclick="openNotificationCenterModal()" aria-label="스마트 알림 설정"
+          class="relative w-9 h-9 rounded-xl bg-canvas hover:bg-line text-ink flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>
+          </svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-coral"></span>
+        </button>
+
+        <!-- Parent / Family Mode Toggle -->
+        <div class="bg-canvas p-1 rounded-[12px] grid grid-cols-2 gap-1">
+          <button id="seg-parent" type="button" onclick="switchViewMode('parent')"
+            class="min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-bold transition-all bg-ink text-white">
+            부모님 앱
+          </button>
+          <button id="seg-family" type="button" onclick="switchViewMode('family')"
+            class="min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-semibold transition-all text-ink-secondary hover:text-ink">
+            가족 리포트
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- (2) Single Dedicated Vertical Scroll Area -->
+    <main id="app-scroll-body" class="app-scroll-body no-scrollbar"></main>
+
+    <!-- (3) Fixed Bottom Navigation Bar (Parent Mode Only) -->
+    <nav id="bottom-nav" class="bottom-nav bg-surface/95 backdrop-blur-md border-t border-line px-3 pt-2 pb-3 grid grid-cols-3 gap-1 z-20">
+      <button type="button" onclick="switchTab('today')" id="nav-today" class="flex flex-col items-center justify-center min-h-[52px] rounded-2xl transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+        </svg>
+        <span class="text-[12px] font-bold">내 하루</span>
+      </button>
+
+      <button type="button" onclick="switchTab('calendar')" id="nav-calendar" class="flex flex-col items-center justify-center min-h-[52px] rounded-2xl transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+        <span class="text-[12px] font-bold">기록</span>
+      </button>
+
+      <button type="button" onclick="switchTab('garden')" id="nav-garden" class="relative flex flex-col items-center justify-center min-h-[52px] rounded-2xl transition-colors">
+        <span id="garden-dot" class="hidden absolute top-1.5 right-8 w-2 h-2 rounded-full bg-accent"></span>
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8m0 0C8.5 13 6 10.5 6 7c3.5 0 6 2.5 6 6zm0 0c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6z"></path>
+          <path stroke-linecap="round" d="M7 21h10"></path>
+        </svg>
+        <span class="text-[12px] font-bold">내 정원</span>
+      </button>
+    </nav>
+
+    <!-- ==================== DIRECT-CHILD OVERLAYS OF .phone-frame ==================== -->
+    <div id="execution-sheet" class="hidden absolute inset-0 bg-surface z-50 flex flex-col animate-slide-up overflow-hidden"></div>
+
+    <div id="modal-backdrop" onclick="if(event.target === this) closeModal()" class="hidden absolute inset-0 bg-ink/45 backdrop-blur-[2px] z-[60] flex items-end justify-center">
+      <div id="modal-panel" class="w-full bg-surface rounded-t-[28px] px-5 pt-6 pb-8 shadow-sheet animate-slide-up max-h-[86%] overflow-y-auto no-scrollbar"></div>
+    </div>
+
+    <div id="celebration-overlay" onclick="closeCelebration()" class="hidden absolute inset-0 bg-ink/45 backdrop-blur-[3px] z-[80] flex items-center justify-center px-6 cursor-pointer">
+      <div id="celebration-card" class="w-full max-w-[330px] max-h-[86%] overflow-y-auto bg-surface rounded-[28px] px-6 py-7 text-center shadow-frame animate-celeb"></div>
+    </div>
+
+    <!-- Smart Push Notification Banner -->
+    <div id="push-banner" class="push-banner bg-surface rounded-[22px] p-4 shadow-push border border-line"></div>
+
+    <!-- Bottom Toast -->
+    <div id="toast" class="toast-bar bg-ink text-white px-4 py-3.5 rounded-[16px] shadow-toast text-[14px] font-semibold text-center leading-snug"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ACTION CATEGORY THEMES & ANIMATED 2PX SVG ICONS (0% SYSTEM EMOJI)
+    // =========================================================================
+    const CATEGORY_THEMES = {
+      med: {
+        name: '복약', color: '#00A86B', tint: '#E8F8F1', border: '#A7F3D0',
+        heading: '제때 약을 챙겨 드셨어요!',
+        sub: (t) => `${t} 복용 시간이 안전하게 기록되었습니다.`,
+        rewardDrops: 2, rewardXP: 20, rewardSun: 5
+      },
+      water: {
+        name: '물 마시기', color: '#0284C7', tint: '#E0F2FE', border: '#BAE6FD',
+        heading: '시원한 물 한 잔 완료!',
+        sub: () => '촉촉하고 상쾌하게 하루를 시작하셨어요.',
+        rewardDrops: 2, rewardXP: 20, rewardSun: 5
+      },
+      stretch: {
+        name: '스트레칭', color: '#EA580C', tint: '#FFF7ED', border: '#FED7AA',
+        heading: '몸이 한결 가벼워졌어요!',
+        sub: (t) => `${t}으로 활력을 가득 채우셨습니다.`,
+        rewardDrops: 2, rewardXP: 20, rewardSun: 10
+      },
+      voice: {
+        name: '음성 일기', color: '#7C3AED', tint: '#F5F3FF', border: '#DDD6FE',
+        heading: '따뜻한 마음을 기록했어요!',
+        sub: () => '오늘의 감사 일기가 건강 달력에 저장되었습니다.',
+        rewardDrops: 2, rewardXP: 20, rewardSun: 10
+      },
+      photo: {
+        name: '오늘의 사진', color: '#D97706', tint: '#FFFBEB', border: '#FDE68A',
+        heading: '오늘의 소중한 순간을 담았어요!',
+        sub: () => '사진 갤러리와 가족 리포트에 바로 올라갔습니다.',
+        rewardDrops: 2, rewardXP: 20, rewardSun: 10
+      },
+      customRose: {
+        name: '나만의 루틴', color: '#E11D48', tint: '#FFF1F2', border: '#FECDD3',
+        heading: '오늘도 멋지게 해내셨어요!',
+        sub: (t) => `${t} 루틴을 완료하셨습니다.`,
+        rewardDrops: 2, rewardXP: 20, rewardSun: 5
+      },
+      customTeal: {
+        name: '나만의 루틴', color: '#0D9488', tint: '#F0FDFA', border: '#99F6E4',
+        heading: '꾸준한 하루가 빛나요!',
+        sub: (t) => `${t} 루틴을 완료하셨습니다.`,
+        rewardDrops: 2, rewardXP: 20, rewardSun: 5
+      }
+    };
+
+    function getAnimatedActionIcon(category, cls = 'w-6 h-6') {
+      switch (category) {
+        case 'med':
+          return `<svg class="${cls} anim-med" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7zM8.5 8.5l7 7"/>
+            <path stroke-linecap="round" d="M5 4v2m-1-1h2" stroke-width="1.8"/>
+          </svg>`;
+        case 'water':
+          return `<svg class="${cls} anim-water" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
+            <path stroke-linecap="round" d="M9.5 14.5a2.5 2.5 0 003.5 2" stroke-width="1.8"/>
+          </svg>`;
+        case 'stretch':
+          return `<svg class="${cls} anim-stretch" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 9l5 2 5-2M12 11v5m0 0l-3 5m3-5l3 5"/>
+          </svg>`;
+        case 'voice':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path stroke-linecap="round" d="M5 10v1a7 7 0 0014 0v-1M12 18v3m-3 0h6"/>
+            <path class="anim-voice-bar1" stroke-linecap="round" d="M3 8v4"/>
+            <path class="anim-voice-bar2" stroke-linecap="round" d="M21 8v4"/>
+          </svg>`;
+        case 'photo':
+          return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+            <circle class="anim-photo-lens" cx="12" cy="13" r="4"/>
+          </svg>`;
+        default:
+          return `<svg class="${cls} anim-custom" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/>
+          </svg>`;
+      }
+    }
+
+    const ICONS = {
+      check: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+      plus: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>`,
+      close: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6L6 18M6 6l12 12"/></svg>`,
+      back: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></svg>`,
+      droplet: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`,
+      sun: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path stroke-linecap="round" d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`,
+      heart: (cls = 'w-5 h-5', filled = false) => `<svg class="${cls}" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>`,
+      sparkles: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>`,
+      switchCam: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 11a8.1 8.1 0 00-15.5-2m-.5-4v4h4M4 13a8.1 8.1 0 0015.5 2m.5 4v-4h-4"/></svg>`,
+      image: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>`,
+      trash: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/></svg>`,
+      trophy: (cls = 'w-7 h-7') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V4H7v8zm-3-6h3v3a3 3 0 01-3-3zm16 0h-3v3a3 3 0 003-3z"/></svg>`,
+      bell: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg>`,
+      album: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+      wand: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 4V2m0 14v-2M8 9h2m10 0h2m-4.2-4.2L19.2 3.4M10.8 11.8L3 19.6 4.4 21l7.8-7.8m0-6.4L10.8 5.4"/></svg>`,
+      move: (cls = 'w-4 h-4') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 9l-3 3 3 3M9 5l3-3 3 3m6 4l-3 3 3 3M9 19l3 3 3-3M2 12h20M12 2v20"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. HOSPITAL / SCHEDULE TYPES (DEDICATED 2PX SVG ICONS)
+    // =========================================================================
+    const EVENT_TYPES = {
+      hospital: {
+        id: 'hospital', label: '내과/병원', color: '#E11D48', tint: '#FFF1F2', border: '#FECDD3',
+        svg: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path stroke-linecap="round" d="M12 8v8M8 12h8"/></svg>`
+      },
+      dental: {
+        id: 'dental', label: '치과', color: '#0284C7', tint: '#E0F2FE', border: '#BAE6FD',
+        svg: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 5c-2 0-3.5 2-3 5 .5 3 2 9 3.5 9 1 0 1.5-2.5 2.5-4.5.8-1.5 3.2-1.5 4 0 1 2 1.5 4.5 2.5 4.5 1.5 0 3-6 3.5-9 .5-3-1-5-3-5-1.8 0-3 1-5 1s-3.2-1-5-1z"/></svg>`
+      },
+      oriental: {
+        id: 'oriental', label: '한의원', color: '#00A86B', tint: '#E8F8F1', border: '#A7F3D0',
+        svg: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20c0-8 6-14 14-14 0 8-6 14-14 14zM5 20l7-7"/></svg>`
+      },
+      pharmacy: {
+        id: 'pharmacy', label: '약국(처방)', color: '#D97706', tint: '#FFFBEB', border: '#FDE68A',
+        svg: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 20.5l10-10a4.95 4.95 0 10-7-7l-10 10a4.95 4.95 0 107 7zM8.5 8.5l7 7"/></svg>`
+      },
+      family: {
+        id: 'family', label: '가족 모임', color: '#7C3AED', tint: '#F5F3FF', border: '#DDD6FE',
+        svg: (cls = 'w-5 h-5') => `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M10 11a4 4 0 100-8 4 4 0 000 8zm11 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`
+      }
+    };
+
+    const PLACE_PRESETS = ['서울바른내과', '위례튼튼치과', '경희한의원', '온누리약국', '가족 저녁 식사'];
+    const TIME_HOURS = ['9시', '10시', '11시', '2시', '3시', '4시'];
+    const REMIND_OPTIONS = ['1시간 전', '2시간 전', '전날 저녁 8시'];
+
+    // =========================================================================
+    // 3. ZERO-BURDEN EMOTICON SYSTEM
+    // =========================================================================
+    const CONDITION_EMOTICONS = {
+      energetic: {
+        id: 'energetic', label: '활기차요', color: '#D97706', tint: '#FFFBEB', border: '#FDE68A',
+        svg: `<svg class="w-11 h-11 emo-float" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="13" fill="#FDE68A" stroke="#D97706" stroke-width="2.2"/>
+          <path d="M24 4v4M24 40v4M4 24h4M40 24h4M9.8 9.8l2.8 2.8M35.4 35.4l2.8 2.8M38.2 9.8l-2.8 2.8M12.6 35.4l-2.8 2.8" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="19.5" cy="22.5" r="1.7" fill="#92400E"/><circle cx="28.5" cy="22.5" r="1.7" fill="#92400E"/>
+          <path d="M18.5 27c1.4 2.2 3.4 3.2 5.5 3.2s4.1-1 5.5-3.2" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      calm: {
+        id: 'calm', label: '무난해요', color: '#00A86B', tint: '#E8F8F1', border: '#A7F3D0',
+        svg: `<svg class="w-11 h-11 emo-float" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="16" fill="#D1FAE5" stroke="#00A86B" stroke-width="2.2"/>
+          <path d="M16.5 22c1-1.6 3-1.6 4 0M27.5 22c1-1.6 3-1.6 4 0" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M19 28.5c1.5 1.4 3.3 2 5 2s3.5-.6 5-2" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      tired: {
+        id: 'tired', label: '조금 피곤해요', color: '#6366F1', tint: '#EEF2FF', border: '#C7D2FE',
+        svg: `<svg class="w-11 h-11 emo-float" viewBox="0 0 48 48" fill="none">
+          <path d="M13 33h22a8 8 0 001.5-15.86A11 11 0 0015.4 15.2 7.5 7.5 0 0013 33z" fill="#E0E7FF" stroke="#6366F1" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M18 24.5h4M26 24.5h4" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M21 29h6" stroke="#4338CA" stroke-width="2" stroke-linecap="round"/>
+        </svg>`
+      }
+    };
+
+    const CHILD_STATUSES = {
+      work: {
+        id: 'work', label: '출근 완료', color: '#0284C7', tint: '#E0F2FE',
+        svg: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path stroke-linecap="round" d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`
+      },
+      lunch: {
+        id: 'lunch', label: '맛점 중', color: '#EA580C', tint: '#FFF7ED',
+        svg: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12h16a8 8 0 01-16 0zM7 19h10M9 8V6m3 2V5m3 3V6"/></svg>`
+      },
+      home: {
+        id: 'home', label: '퇴근했어요', color: '#7C3AED', tint: '#F5F3FF',
+        svg: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
+      }
+    };
+
+    const FAMILY_EMOTICONS = {
+      relieved: {
+        id: 'relieved', label: '안심돼요', bg: '#E8F8F1', color: '#00A86B', border: '#A7F3D0',
+        svg: `<svg class="w-12 h-12 emo-beat" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" fill="#D1FAE5"/>
+          <path d="M19 22v-5a3 3 0 016 0v3h6.2a2.5 2.5 0 012.4 3.1l-1.5 7.5A3 3 0 0129.2 33H19V22z" fill="#00A86B"/>
+          <rect x="12" y="21" width="5" height="12" rx="2" fill="#047857"/>
+          <path d="M34 11v4m-2-2h4" stroke="#00A86B" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      walk: {
+        id: 'walk', label: '산책 멋져요', bg: '#FFF7ED', color: '#EA580C', border: '#FED7AA',
+        svg: `<svg class="w-12 h-12 emo-float" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" fill="#FFEDD5"/>
+          <circle cx="25" cy="14" r="3.2" fill="#EA580C"/>
+          <path d="M24 19l-4 7 5 3-2 7M24 19l5 4 4-1M20 26l-4 6" stroke="#EA580C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 13l1.2 2.8L17 17l-2.8 1.2L13 21l-1.2-2.8L9 17l2.8-1.2L13 13z" fill="#F59E0B"/>
+        </svg>`
+      },
+      rest: {
+        id: 'rest', label: '푹 쉬세요', bg: '#EEF2FF', color: '#6366F1', border: '#C7D2FE',
+        svg: `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" fill="#E0E7FF"/>
+          <path class="emo-steam" d="M18 16c0-2 2-2 2-4M24 16c0-2 2-2 2-4M30 16c0-2 2-2 2-4" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 21h18v8a8 8 0 01-8 8h-2a8 8 0 01-8-8v-8z" fill="#6366F1"/>
+          <path d="M32 23h2.5a3.5 3.5 0 010 7H32" stroke="#4F46E5" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`
+      },
+      love: {
+        id: 'love', label: '사랑해요', bg: '#FFF0F1', color: '#F04452', border: '#FECDD3',
+        svg: `<svg class="w-12 h-12 emo-beat" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" fill="#FFE4E6"/>
+          <path d="M24 35.5l-1.8-1.6C15.8 28.2 12 24.7 12 20.2 12 16.7 14.8 14 18.3 14c2 0 3.9.9 5.7 2.6 1.8-1.7 3.7-2.6 5.7-2.6 3.5 0 6.3 2.7 6.3 6.2 0 4.5-3.8 8-10.2 13.7L24 35.5z" fill="#F04452"/>
+          <circle cx="18.5" cy="19" r="1.8" fill="#FFFFFF" opacity="0.65"/>
+        </svg>`
+      },
+      visitSafe: {
+        id: 'visitSafe', label: '잘 다녀오세요', bg: '#FFF1F2', color: '#E11D48', border: '#FECDD3',
+        svg: `<svg class="w-12 h-12 emo-float" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" fill="#FFE4E6"/>
+          <rect x="13" y="15" width="22" height="18" rx="4" fill="#E11D48"/>
+          <path d="M24 19v10M19 24h10" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`
+      }
+    };
+
+    const PARENT_REPLY_EMOTICONS = {
+      medsOk: {
+        id: 'medsOk', label: '잘 챙겼어', bg: '#E8F8F1', color: '#00A86B',
+        svg: `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none"><path d="M13 14v-3.5a2.2 2.2 0 014.4 0V13h4.3a1.8 1.8 0 011.8 2.2l-1.1 5.5a2.2 2.2 0 01-2.2 1.8H13V14z" fill="currentColor"/><rect x="8" y="13.5" width="3.5" height="9" rx="1.4" fill="currentColor" opacity="0.75"/></svg>`
+      },
+      good: {
+        id: 'good', label: '컨디션 좋아', bg: '#FFFBEB', color: '#D97706',
+        svg: `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none"><path d="M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6L16 5z" fill="currentColor"/></svg>`
+      },
+      eatWell: {
+        id: 'eatWell', label: '밥 꼭 먹어', bg: '#FFF7ED', color: '#EA580C',
+        svg: `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none"><path d="M6 16h20a10 10 0 01-20 0z" fill="currentColor"/><path d="M11 11.5V9m5 2.5V8m5 3.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 26h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`
+      },
+      thanks: {
+        id: 'thanks', label: '고마워', bg: '#FFF0F1', color: '#F04452',
+        svg: `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none"><path d="M16 26l-1.3-1.2C10 20.6 7 17.9 7 14.4 7 11.7 9.1 9.5 11.8 9.5c1.5 0 3 .7 4.2 2 1.2-1.3 2.7-2 4.2-2 2.7 0 4.8 2.2 4.8 4.9 0 3.5-3 6.2-7.7 10.4L16 26z" fill="currentColor"/></svg>`
+      }
+    };
+
+    // =========================================================================
+    // 4. BOTANICAL FLOWERS (INCLUDING RARE '황금 동백') & GARDEN PROPS
+    // =========================================================================
+    const BOTANICALS = {
+      camellia: {
+        id: 'camellia', name: '동백', budColor: '#E05A6D', priceSun: 15, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 108 L60 60" stroke="#3F624D" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M60 88 C42 82, 36 68, 46 60 C55 66, 58 76, 60 88 Z" fill="#4D7C5F"/>
+          <path d="M60 80 C78 74, 84 60, 74 54 C65 60, 62 70, 60 80 Z" fill="#3F624D"/>
+          <circle cx="60" cy="40" r="16" fill="#E05A6D"/>
+          <circle cx="48" cy="46" r="13" fill="#E87485"/>
+          <circle cx="72" cy="46" r="13" fill="#E87485"/>
+          <circle cx="53" cy="34" r="12" fill="#F08A99"/>
+          <circle cx="67" cy="34" r="12" fill="#F08A99"/>
+          <circle cx="60" cy="43" r="7" fill="#FBBF24"/>
+        </svg>`
+      },
+      goldenCamellia: {
+        id: 'goldenCamellia', name: '황금 동백', budColor: '#F59E0B', priceSun: 30, rare: true,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full rare-glow">
+          <circle cx="60" cy="42" r="34" fill="#FEF3C7" opacity="0.5"/>
+          <path d="M60 108 L60 60" stroke="#3F624D" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M60 88 C42 82, 36 68, 46 60 C55 66, 58 76, 60 88 Z" fill="#4D7C5F"/>
+          <path d="M60 80 C78 74, 84 60, 74 54 C65 60, 62 70, 60 80 Z" fill="#3F624D"/>
+          <circle cx="60" cy="40" r="16" fill="#F59E0B"/>
+          <circle cx="48" cy="46" r="13" fill="#FBBF24"/>
+          <circle cx="72" cy="46" r="13" fill="#FBBF24"/>
+          <circle cx="53" cy="34" r="12" fill="#FCD34D"/>
+          <circle cx="67" cy="34" r="12" fill="#FCD34D"/>
+          <circle cx="60" cy="43" r="7" fill="#FFFBEB"/>
+          <path d="M28 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5zM92 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5 1.5-3.5z" fill="#F59E0B"/>
+        </svg>`
+      },
+      sunflower: {
+        id: 'sunflower', name: '해바라기', budColor: '#F59E0B', priceSun: 15, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 110 L60 56" stroke="#4D7C5F" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+          <path d="M60 90 C42 86, 36 72, 46 66 C54 70, 58 80, 60 90 Z" fill="#5E9472"/>
+          <path d="M60 82 C78 78, 84 64, 74 58 C66 64, 62 72, 60 82 Z" fill="#4D7C5F"/>
+          <g fill="#FBBF24">
+            <ellipse cx="60" cy="24" rx="5.5" ry="11"/><ellipse cx="60" cy="58" rx="5.5" ry="11"/>
+            <ellipse cx="43" cy="41" rx="11" ry="5.5"/><ellipse cx="77" cy="41" rx="11" ry="5.5"/>
+            <ellipse cx="48" cy="29" rx="6" ry="10" transform="rotate(-45 48 29)"/>
+            <ellipse cx="72" cy="53" rx="6" ry="10" transform="rotate(-45 72 53)"/>
+            <ellipse cx="72" cy="29" rx="6" ry="10" transform="rotate(45 72 29)"/>
+            <ellipse cx="48" cy="53" rx="6" ry="10" transform="rotate(45 48 53)"/>
+          </g>
+          <circle cx="60" cy="41" r="11" fill="#78350F"/>
+        </svg>`
+      },
+      lavender: {
+        id: 'lavender', name: '라벤더', budColor: '#8B5CF6', priceSun: 15, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 110 L60 36" stroke="#5A7D6A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path d="M60 106 L44 50" stroke="#5A7D6A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <path d="M60 106 L76 50" stroke="#5A7D6A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <g fill="#8B5CF6">
+            <ellipse cx="60" cy="26" rx="5" ry="7"/><ellipse cx="55" cy="36" rx="4.5" ry="6"/><ellipse cx="65" cy="36" rx="4.5" ry="6"/>
+            <ellipse cx="55" cy="48" rx="4.5" ry="6"/><ellipse cx="65" cy="48" rx="4.5" ry="6"/>
+          </g>
+          <g fill="#A78BFA">
+            <ellipse cx="43" cy="44" rx="4.5" ry="6"/><ellipse cx="47" cy="55" rx="4" ry="5.5"/>
+            <ellipse cx="77" cy="44" rx="4.5" ry="6"/><ellipse cx="73" cy="55" rx="4" ry="5.5"/>
+          </g>
+        </svg>`
+      },
+      hydrangea: {
+        id: 'hydrangea', name: '수국', budColor: '#60A5FA', priceSun: 20, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 108 L60 62" stroke="#4D7C5F" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M60 92 C42 86, 36 74, 46 66 C54 72, 58 82, 60 92 Z" fill="#5E9472"/>
+          <path d="M60 86 C78 80, 84 68, 74 60 C66 66, 62 76, 60 86 Z" fill="#4D7C5F"/>
+          <circle cx="48" cy="46" r="12" fill="#93C5FD"/><circle cx="72" cy="46" r="12" fill="#93C5FD"/>
+          <circle cx="60" cy="34" r="13" fill="#60A5FA"/><circle cx="52" cy="54" r="11" fill="#BFDBFE"/>
+          <circle cx="68" cy="54" r="11" fill="#BFDBFE"/><circle cx="60" cy="46" r="10" fill="#3B82F6"/>
+        </svg>`
+      },
+      tulip: {
+        id: 'tulip', name: '튤립', budColor: '#FB7185', priceSun: 15, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 108 L60 58" stroke="#4D7C5F" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M60 104 C44 88, 38 72, 44 58 C50 70, 56 86, 60 104 Z" fill="#5E9472"/>
+          <path d="M60 104 C76 88, 82 72, 76 58 C70 70, 64 86, 60 104 Z" fill="#4D7C5F"/>
+          <path d="M44 36 C44 54, 52 62, 60 62 C68 62, 76 54, 76 36 C72 42, 66 36, 60 28 C54 36, 48 42, 44 36 Z" fill="#FB7185"/>
+          <path d="M51 34 C51 50, 55 58, 60 58 C65 58, 69 50, 69 34 C65 38, 62 32, 60 26 C58 32, 55 38, 51 34 Z" fill="#FDA4AF"/>
+        </svg>`
+      },
+      eucalyptus: {
+        id: 'eucalyptus', name: '유칼립투스', budColor: '#34D399', priceSun: 15, rare: false,
+        fullSvg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 110 C58 84, 62 56, 60 24" stroke="#4D7C6B" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <ellipse cx="48" cy="84" rx="11" ry="8" transform="rotate(-20 48 84)" fill="#6EE7B7"/>
+          <ellipse cx="72" cy="76" rx="11" ry="8" transform="rotate(20 72 76)" fill="#34D399"/>
+          <ellipse cx="48" cy="62" rx="10" ry="7.5" transform="rotate(-22 48 62)" fill="#34D399"/>
+          <ellipse cx="72" cy="54" rx="10" ry="7.5" transform="rotate(22 72 54)" fill="#6EE7B7"/>
+          <ellipse cx="50" cy="40" rx="8.5" ry="6.5" transform="rotate(-20 50 40)" fill="#A7F3D0"/>
+          <ellipse cx="70" cy="34" rx="8.5" ry="6.5" transform="rotate(20 70 34)" fill="#6EE7B7"/>
+          <circle cx="60" cy="22" r="5" fill="#A7F3D0"/>
+        </svg>`
+      }
+    };
+
+    function getFlowerStageSVG(key, stage = 3) {
+      const bot = BOTANICALS[key] || BOTANICALS.camellia;
+      if (stage === 1) {
+        return `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <ellipse cx="60" cy="102" rx="22" ry="7" fill="#A6907C" opacity="0.55"/>
+          <path d="M60 100 L60 72" stroke="#52725D" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <path d="M60 82 C44 76, 40 62, 50 58 C57 62, 59 72, 60 82 Z" fill="#6D9B7E"/>
+          <path d="M60 76 C75 70, 80 58, 70 54 C63 58, 61 68, 60 76 Z" fill="#84B395"/>
+        </svg>`;
+      }
+      if (stage === 2) {
+        return `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm">
+          <path d="M60 106 L60 56" stroke="#4D685A" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M60 90 C44 84, 38 72, 46 66 C53 70, 58 80, 60 90 Z" fill="#6D8C7B"/>
+          <path d="M60 82 C75 76, 80 65, 72 60 C65 64, 62 72, 60 82 Z" fill="#52725D"/>
+          <path d="M60 64 C49 60, 48 44, 60 35 C72 44, 71 60, 60 64 Z" fill="${bot.budColor}"/>
+          <path d="M51 58 C56 64, 64 64, 69 58 C66 66, 54 66, 51 58 Z" fill="#4D685A"/>
+        </svg>`;
+      }
+      return bot.fullSvg;
+    }
+
+    const GARDEN_PROPS = {
+      fence: {
+        id: 'fence', name: '나무 울타리', costSun: 15,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><rect x="16" y="64" width="88" height="8" rx="3" fill="#B58E6B"/><rect x="16" y="84" width="88" height="8" rx="3" fill="#A67E5B"/><path d="M24 44 L31 35 L38 44 L38 102 L24 102 Z" fill="#CFA987"/><path d="M53 44 L60 35 L67 44 L67 102 L53 102 Z" fill="#D8B493"/><path d="M82 44 L89 35 L96 44 L96 102 L82 102 Z" fill="#CFA987"/></svg>`
+      },
+      bench: {
+        id: 'bench', name: '정원 벤치', costSun: 25,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><rect x="26" y="44" width="68" height="10" rx="3" fill="#B8875E"/><rect x="26" y="58" width="68" height="10" rx="3" fill="#A87850"/><rect x="20" y="72" width="80" height="10" rx="3" fill="#C99A72"/><rect x="30" y="82" width="7" height="22" rx="2" fill="#594A3C"/><rect x="83" y="82" width="7" height="22" rx="2" fill="#594A3C"/></svg>`
+      },
+      stones: {
+        id: 'stones', name: '돌길', costSun: 10,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><ellipse cx="42" cy="86" rx="20" ry="10" fill="#B8C0C8"/><ellipse cx="78" cy="76" rx="18" ry="9" fill="#CBD2D9"/><ellipse cx="56" cy="60" rx="15" ry="8" fill="#A8B1BA"/></svg>`
+      },
+      wateringCan: {
+        id: 'wateringCan', name: '물뿌리개', costSun: 15,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><path d="M40 62 L20 46" stroke="#5E95B8" stroke-width="6" stroke-linecap="round"/><ellipse cx="18" cy="44" rx="5" ry="7" transform="rotate(-35 18 44)" fill="#4A7FA3"/><rect x="40" y="52" width="44" height="38" rx="8" fill="#6EA6C9"/><path d="M84 58 C98 58, 98 82, 84 82" stroke="#4A7FA3" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="48" y="46" width="24" height="6" rx="3" fill="#4A7FA3"/></svg>`
+      },
+      birdhouse: {
+        id: 'birdhouse', name: '작은 새집', costSun: 20,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><rect x="57" y="72" width="6" height="34" fill="#8C6D53"/><rect x="38" y="44" width="44" height="34" rx="4" fill="#E3C7A6"/><path d="M30 48 L60 22 L90 48 Z" fill="#C97B63"/><circle cx="60" cy="59" r="8" fill="#594A3C"/><rect x="52" y="70" width="16" height="3" rx="1.5" fill="#8C6D53"/></svg>`
+      },
+      lamp: {
+        id: 'lamp', name: '정원등', costSun: 25,
+        svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm"><circle cx="60" cy="36" r="22" fill="#FDE68A" opacity="0.45"/><rect x="57" y="52" width="6" height="54" fill="#4B5563"/><rect x="46" y="102" width="28" height="6" rx="3" fill="#374151"/><rect x="48" y="28" width="24" height="24" rx="6" fill="#FEF3C7" stroke="#4B5563" stroke-width="3"/><path d="M44 28 L60 18 L76 28 Z" fill="#374151"/></svg>`
+      }
+    };
+    const PROP_KEYS = Object.keys(GARDEN_PROPS);
+
+    const GARDEN_THEMES = {
+      morning: { id: 'morning', label: '아침 햇살' },
+      sunset: { id: 'sunset', label: '노을 정원' },
+      starlight: { id: 'starlight', label: '별빛 정원' }
+    };
+
+    function getGardenLandscapeSVG(theme = 'morning') {
+      if (theme === 'sunset') {
+        return `<svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none select-none">
+          <defs>
+            <linearGradient id="gSkySun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDE2C4"/><stop offset="55%" stop-color="#FCEAD6"/><stop offset="100%" stop-color="#F4E6D4"/></linearGradient>
+            <linearGradient id="gHillSun1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D7DFC6"/><stop offset="100%" stop-color="#BFD0B1"/></linearGradient>
+            <linearGradient id="gHillSun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C5D4B5"/><stop offset="100%" stop-color="#AEC49D"/></linearGradient>
+          </defs>
+          <rect width="360" height="290" fill="url(#gSkySun)"/>
+          <circle cx="285" cy="64" r="28" fill="#FDBA74" opacity="0.9"/>
+          <circle cx="285" cy="64" r="46" fill="#FED7AA" opacity="0.45"/>
+          <path d="M44 68 Q62 56 84 60 Q100 52 114 62 L40 72 Z" fill="#FFF7ED" opacity="0.85"/>
+          <path d="M0 156 Q95 120 198 148 T360 134 L360 290 L0 290 Z" fill="url(#gHillSun1)"/>
+          <path d="M0 184 Q120 154 240 178 T360 166 L360 290 L0 290 Z" fill="url(#gHillSun2)"/>
+          <path d="M158 290 Q176 236 164 202 Q154 176 184 162 Q196 157 204 162 Q180 176 194 204 Q212 240 202 290 Z" fill="#F1E7D8" opacity="0.82"/>
+        </svg>`;
+      }
+      if (theme === 'starlight') {
+        return `<svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none select-none">
+          <defs>
+            <linearGradient id="gSkyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="60%" stop-color="#334155"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+          </defs>
+          <rect width="360" height="290" fill="url(#gSkyNight)"/>
+          <path d="M294 34 A18 18 0 1 0 312 58 A14 14 0 1 1 294 34 Z" fill="#FEF3C7"/>
+          <circle class="star-twinkle" cx="56" cy="42" r="2.2" fill="#FEF9C3"/>
+          <circle class="star-twinkle" style="animation-delay:0.6s" cx="122" cy="28" r="1.8" fill="#FFFFFF"/>
+          <circle class="star-twinkle" style="animation-delay:1.2s" cx="192" cy="48" r="2.4" fill="#FEF3C7"/>
+          <circle class="star-twinkle" style="animation-delay:0.4s" cx="246" cy="30" r="1.6" fill="#FFFFFF"/>
+          <path d="M0 156 Q95 120 198 148 T360 134 L360 290 L0 290 Z" fill="#3B5249"/>
+          <path d="M0 184 Q120 154 240 178 T360 166 L360 290 L0 290 Z" fill="#2F453D"/>
+          <path d="M158 290 Q176 236 164 202 Q154 176 184 162 Q196 157 204 162 Q180 176 194 204 Q212 240 202 290 Z" fill="#64748B" opacity="0.4"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 360 290" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full pointer-events-none select-none">
+        <defs>
+          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E6F4EE"/><stop offset="55%" stop-color="#F6FBF8"/><stop offset="100%" stop-color="#F2F0E8"/></linearGradient>
+          <linearGradient id="gHillBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D9EBE0"/><stop offset="100%" stop-color="#C6DEC8"/></linearGradient>
+          <linearGradient id="gHillFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#CBE3D3"/><stop offset="100%" stop-color="#B5D4BF"/></linearGradient>
+        </defs>
+        <rect width="360" height="290" fill="url(#gSky)"/>
+        <circle cx="296" cy="48" r="22" fill="#FEF3C7"/>
+        <circle cx="296" cy="48" r="36" fill="#FEF3C7" opacity="0.45"/>
+        <path d="M44 64 Q58 52 78 56 Q92 48 106 58 Q116 62 110 70 L42 70 Q36 68 44 64 Z" fill="#FFFFFF" opacity="0.9"/>
+        <path d="M0 156 Q95 120 198 148 T360 134 L360 290 L0 290 Z" fill="url(#gHillBack)"/>
+        <path d="M0 184 Q120 154 240 178 T360 166 L360 290 L0 290 Z" fill="url(#gHillFront)"/>
+        <path d="M158 290 Q176 236 164 202 Q154 176 184 162 Q196 157 204 162 Q180 176 194 204 Q212 240 202 290 Z" fill="#EFECE2" opacity="0.82"/>
+      </svg>`;
+    }
+
+    function generateScenicPhotoDataURL(sceneType) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 540;
+      const ctx = canvas.getContext('2d');
+      if (sceneType === 'sky') {
+        const g = ctx.createLinearGradient(0, 0, 0, 540);
+        g.addColorStop(0, '#5A8EC2'); g.addColorStop(0.62, '#B6D5EC'); g.addColorStop(1, '#F5EFE3');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 540);
+        ctx.fillStyle = 'rgba(255, 249, 224, 0.28)';
+        ctx.beginPath(); ctx.arc(570, 125, 72, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFCE8';
+        ctx.beginPath(); ctx.arc(570, 125, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        [[140,185,48],[195,170,60],[255,188,44],[430,225,38],[475,218,46]].forEach(([x,y,r]) => {
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#5D7B6C';
+        ctx.beginPath(); ctx.moveTo(0, 420); ctx.quadraticCurveTo(180, 340, 390, 400); ctx.quadraticCurveTo(560, 440, 720, 365); ctx.lineTo(720, 540); ctx.lineTo(0, 540); ctx.fill();
+      } else {
+        const sky = ctx.createLinearGradient(0, 0, 0, 320);
+        sky.addColorStop(0, '#D7E8F2'); sky.addColorStop(1, '#F4F7F2');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, 720, 320);
+        ctx.fillStyle = '#9BBF9E';
+        ctx.beginPath(); ctx.moveTo(0, 290); ctx.quadraticCurveTo(220, 230, 450, 275); ctx.quadraticCurveTo(600, 300, 720, 250); ctx.lineTo(720, 540); ctx.lineTo(0, 540); ctx.fill();
+        ctx.fillStyle = '#7EA886';
+        ctx.beginPath(); ctx.moveTo(0, 345); ctx.quadraticCurveTo(320, 305, 720, 340); ctx.lineTo(720, 540); ctx.lineTo(0, 540); ctx.fill();
+        ctx.fillStyle = '#EAE2D3';
+        ctx.beginPath(); ctx.moveTo(270, 540); ctx.quadraticCurveTo(330, 420, 355, 315); ctx.lineTo(395, 315); ctx.quadraticCurveTo(420, 420, 495, 540); ctx.closePath(); ctx.fill();
+      }
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
+    // =========================================================================
+    // 5. APPLICATION STATE
+    // =========================================================================
+    const TIME_SLOTS = ['기상 직후', '아침 식후', '저녁 식후', '잠들기 전'];
+    const MED_PRESETS = ['혈압약', '당뇨약', '고지혈증', '유산균', '오메가3', '비타민D', '관절 영양제', '마그네슘'];
+    const ROUTINE_PRESETS = [
+      { title: '30분 동네 산책', type: 'onetap', category: 'stretch', duration: '30분' },
+      { title: '두뇌 퀴즈 1문제', type: 'onetap', category: 'voice', duration: '2분' },
+      { title: '따뜻한 차 마시기', type: 'onetap', category: 'water', duration: '5분' }
+    ];
+    const QUICK_PHOTO_CAPTIONS = ['오늘 하늘이 참 맑네요', '산책길에 만난 풍경', '기분 좋은 하루의 시작'];
+
+    const GARDEN_LEVELS = [
+      { level: 1, title: '작은 뜰', minXP: 0, nextXP: 100 },
+      { level: 2, title: '햇살 정원', minXP: 100, nextXP: 240 },
+      { level: 3, title: '꽃피는 정원', minXP: 240, nextXP: 420 },
+      { level: 4, title: '만개한 낙원', minXP: 420, nextXP: 650 }
+    ];
+
+    function getGardenLevelInfo(xp) {
+      let current = GARDEN_LEVELS[0];
+      for (const lv of GARDEN_LEVELS) {
+        if (xp >= lv.minXP) current = lv;
+      }
+      const span = Math.max(1, current.nextXP - current.minXP);
+      const progress = Math.min(100, Math.round(((xp - current.minXP) / span) * 100));
+      return { ...current, progress };
+    }
+
+    const state = {
+      viewMode: 'parent',
+      activeTab: 'today',
+      recordSubTab: 'calendar',
+      selectedDate: '2026-12-01',
+      lastAnimatedMedId: null,
+      lastPoppedPhotoId: null,
+
+      // Zero-Burden Emoticon Communication
+      parentCondition: 'energetic',
+      parentConditionTime: '오전 8:30',
+      consecutiveTiredDays: 0,
+      childStatus: 'work',
+      childStatusTime: '오전 9:05',
+      latestFamilySticker: { id: 'relieved', sender: '딸 지영', time: '오전 9:10' },
+      latestParentReply: null,
+      lastPoppedReplyId: null,
+      lastPoppedStickerId: null,
+
+      // Smart Notification Settings
+      notifications: {
+        med: true,
+        hospital: true,
+        refill: true,
+        familyQuiet: true
+      },
+
+      // Hospital & Schedule Events
+      events: [
+        { id: 'ev1', dateKey: '2026-12-04', type: 'hospital', ampm: '오전', hour: '10시', place: '서울바른내과', remind: '2시간 전' },
+        { id: 'ev2', dateKey: '2026-12-08', type: 'dental', ampm: '오후', hour: '2시', place: '위례튼튼치과', remind: '전날 저녁 8시' }
+      ],
+
+      // Temp Modal State
+      tempMedCustom: '',
+      tempMedSlot: '아침 식후',
+      tempRoutineName: '',
+      tempRoutineType: 'onetap',
+      tempRoutineColor: 'customRose',
+      tempEventDate: '2026-12-04',
+      tempEventType: 'hospital',
+      tempEventAmPm: '오전',
+      tempEventHour: '10시',
+      tempEventPlace: '',
+      tempEventRemind: '2시간 전',
+
+      // Time-of-Day Medications (with remaining days)
+      medications: [
+        { id: 'm1', name: '유산균', timeSlot: '기상 직후', daysLeft: 18, completed: true, completedTime: '오전 7:40' },
+        { id: 'm2', name: '아침 혈압약', timeSlot: '아침 식후', daysLeft: 5, completed: false, completedTime: null },
+        { id: 'm3', name: '저녁 오메가3', timeSlot: '저녁 식후', daysLeft: 14, completed: false, completedTime: null }
+      ],
+
+      // Daily Routines
+      routines: [
+        { id: 'r1', title: '공복 물 한 잔', duration: '1분', type: 'onetap', category: 'water', completed: false },
+        { id: 'r2', title: '10분 스트레칭', duration: '10분', type: 'timer', category: 'stretch', seconds: 600, completed: false, guide: '양팔을 위로 천천히 뻗으며 깊게 호흡해 보세요.' },
+        { id: 'r3', title: '10초 감사 일기', duration: '1분', type: 'voice', category: 'voice', completed: false, guide: '오늘 가장 기분 좋았던 일은 무엇인가요?' },
+        { id: 'r4', title: '오늘 하늘 사진 1장', duration: '1분', type: 'photo', category: 'photo', completed: false }
+      ],
+
+      // Gamified Garden + Rare Flower + Tap-to-Move + Album
+      gardenXP: 45,
+      gardenLevel: 1,
+      waterDrops: 6,
+      sunshine: 40,
+      gardenTheme: 'morning',
+      gardenTrayTab: 'flowers',
+      rareUnlocked: false,
+      moveMode: false,
+      inventoryCounts: { camellia: 2, goldenCamellia: 0, sunflower: 1, lavender: 1, hydrangea: 1, tulip: 1, eucalyptus: 1 },
+      selectedTrayItem: null,
+      placedItems: [
+        { id: 'pi1', kind: 'flower', key: 'tulip', stage: 2, x: 28, y: 68, scale: 1.0, flip: false },
+        { id: 'pi2', kind: 'flower', key: 'sunflower', stage: 3, x: 72, y: 62, scale: 1.05, flip: false },
+        { id: 'pi3', kind: 'flower', key: 'camellia', stage: 1, x: 50, y: 76, scale: 0.95, flip: false }
+      ],
+      selectedPlacedId: null,
+      lastPlantedId: null,
+      butterflies: [{ id: 'b1', x: 76, y: 26, color: '#D97706' }],
+      gardenEffects: [],
+
+      // Monthly Garden Album (Past Completed Seasons)
+      gardenAlbum: [
+        { id: 'alb1', month: '2026년 11월', title: '가을 국화 정원', theme: 'sunset', flowers: 6, rate: '92%', badge: '개근 달성' },
+        { id: 'alb2', month: '2026년 10월', title: '코스모스 산책 정원', theme: 'morning', flowers: 5, rate: '88%', badge: '우수 정원' }
+      ],
+
+      // Photo Gallery
+      photos: [
+        {
+          id: 'p2',
+          dataUrl: generateScenicPhotoDataURL('park'),
+          caption: '산책길에 만난 풍경이 고요해서 걷기 참 좋네요.',
+          dateKey: '2026-11-30',
+          dateLabel: '11월 30일',
+          timeLabel: '오전 10:25',
+          likes: 2,
+          likedByParent: true,
+          likedByFamily: true,
+          warmCount: 1,
+          warmedByParent: true
+        },
+        {
+          id: 'p1',
+          dataUrl: generateScenicPhotoDataURL('sky'),
+          caption: '구름 한 점 없이 오늘 하늘이 참 맑네요.',
+          dateKey: '2026-11-29',
+          dateLabel: '11월 29일',
+          timeLabel: '오후 2:10',
+          likes: 1,
+          likedByParent: false,
+          likedByFamily: true,
+          warmCount: 1,
+          warmedByParent: false
+        }
+      ],
+
+      // Calendar History
+      calendarLogs: {
+        '2026-11-29': {
+          status: 'full',
+          meds: ['유산균 (오전 7:35)', '아침 혈압약 (오전 8:20)', '저녁 오메가3 (오후 7:15)'],
+          routines: ['공복 물 한 잔', '10분 스트레칭', '10초 감사 일기', '오늘 하늘 사진 1장'],
+          voiceText: '일요일 아침에 가족들과 길게 통화해서 마음이 참 따뜻했다.'
+        },
+        '2026-11-30': {
+          status: 'full',
+          meds: ['유산균 (오전 7:50)', '아침 혈압약 (오전 8:30)', '저녁 오메가3 (오후 7:10)'],
+          routines: ['공복 물 한 잔', '10분 스트레칭', '10초 감사 일기', '오늘 하늘 사진 1장'],
+          voiceText: '동네 공원을 천천히 걸으며 맑은 공기를 마시니 몸이 한결 가볍다.'
+        },
+        '2026-12-01': {
+          status: 'partial',
+          meds: ['유산균 (오전 7:40)'],
+          routines: [],
+          voiceText: ''
+        }
+      }
+    };
+
+    // Runtime Timers, Camera & Drag State
+    let toastTimer = null;
+    let pushTimer = null;
+    let timerId = null;
+    let voiceId = null;
+    let celebTimerId = null;
+    let timerLeft = 600;
+    let timerRunning = false;
+    let isRecording = false;
+    let transcriptText = '';
+    let dragState = null;
+
+    let cameraStream = null;
+    let cameraFacingMode = 'environment';
+    let cameraError = false;
+    let photoStep = 'camera';
+    let capturedPhotoDataUrl = '';
+    let photoCaptionDraft = '';
+    let sampleSceneIdx = 0;
+    let activePhotoRoutineId = 'r4';
+
+    // =========================================================================
+    // 6. CORE UTILITIES, TOAST, PUSH BANNER, MODAL & CELEBRATIONS
+    // =========================================================================
+    function getNowKoreanTime() {
+      const d = new Date();
+      const h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? '오후' : '오전';
+      const h12 = h % 12 || 12;
+      return `${ampm} ${h12}:${m}`;
+    }
+
+    function formatDateKorean(dateKey) {
+      const parts = dateKey.split('-');
+      return `${Number(parts[1])}월 ${Number(parts[2])}일`;
+    }
+
+    function getUpcomingEvent() {
+      const upcoming = state.events
+        .filter(ev => ev.dateKey >= '2026-12-01')
+        .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+      return upcoming[0] || null;
+    }
+
+    function getProgress() {
+      const doneMeds = state.medications.filter(m => m.completed).length;
+      const doneRoutines = state.routines.filter(r => r.completed).length;
+      const total = state.medications.length + state.routines.length;
+      const done = doneMeds + doneRoutines;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+      return { doneMeds, doneRoutines, done, total, percent, allDone: total > 0 && done === total };
+    }
+
+    function syncTodayCalendar() {
+      const prog = getProgress();
+      const log = state.calendarLogs['2026-12-01'];
+      log.meds = state.medications.filter(m => m.completed).map(m => `${m.name} (${m.completedTime})`);
+      log.routines = state.routines.filter(r => r.completed).map(r => r.title);
+      log.status = prog.allDone ? 'full' : (prog.done > 0 ? 'partial' : 'none');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.toggle('family-pos', state.viewMode === 'family');
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-panel').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function showPushBanner({ tag, color, tint, title, body, actionLabel, onActionCode }) {
+      const banner = document.getElementById('push-banner');
+      banner.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center" style="background:${tint}; color:${color};">
+            ${ICONS.bell('w-5 h-5')}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-bold" style="color:${color};">${tag} · 방금 전</span>
+              <button type="button" onclick="hidePushBanner()" class="text-ink-muted hover:text-ink p-0.5">${ICONS.close('w-4 h-4')}</button>
+            </div>
+            <p class="text-[15px] font-bold text-ink mt-0.5 leading-snug">${title}</p>
+            <p class="text-[13px] font-medium text-ink-secondary mt-0.5 leading-snug break-keep">${body}</p>
+            ${actionLabel ? `
+              <button type="button" onclick="hidePushBanner(); ${onActionCode}"
+                class="mt-2.5 min-h-[36px] px-3.5 rounded-xl text-white text-[13px] font-bold transition-transform active:scale-95"
+                style="background:${color};">
+                ${actionLabel}
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      banner.classList.add('show');
+      if (pushTimer) clearTimeout(pushTimer);
+      pushTimer = setTimeout(hidePushBanner, 6500);
+    }
+
+    function hidePushBanner() {
+      const banner = document.getElementById('push-banner');
+      if (banner) banner.classList.remove('show');
+    }
+
+    function grantGardenRewards(xp = 0, drops = 0, sun = 0, showLevelModal = true) {
+      const prevLevel = getGardenLevelInfo(state.gardenXP).level;
+      state.gardenXP += xp;
+      state.waterDrops += drops;
+      state.sunshine += sun;
+      const nextInfo = getGardenLevelInfo(state.gardenXP);
+      state.gardenLevel = nextInfo.level;
+
+      if (drops > 0) {
+        const dot = document.getElementById('garden-dot');
+        if (dot && state.activeTab !== 'garden') dot.classList.remove('hidden');
+      }
+
+      if (showLevelModal && nextInfo.level > prevLevel) {
+        state.waterDrops += 3;
+        state.sunshine += 20;
+        setTimeout(() => showLevelUpModal(nextInfo), 350);
+      }
+    }
+
+    function showLevelUpModal(lvInfo) {
+      openModal(`
+        <div class="text-center py-2">
+          <div class="w-16 h-16 mx-auto rounded-full bg-[#FFFBEB] text-[#D97706] flex items-center justify-center mb-4">
+            ${ICONS.trophy('w-8 h-8')}
+          </div>
+          <p class="text-[13px] font-bold text-[#D97706]">정원 레벨 업!</p>
+          <h3 class="text-[22px] font-bold text-ink mt-1">Lv.${lvInfo.level} ${lvInfo.title}</h3>
+          <p class="text-[15px] font-medium text-ink-secondary mt-2 leading-relaxed">
+            꾸준한 하루 덕분에 정원이 한층 더 풍성해졌어요.<br/>축하 보상으로 물방울 3개와 햇살 20을 드립니다!
+          </p>
+          <button type="button" onclick="closeModal()" class="mt-6 w-full min-h-[52px] rounded-[16px] bg-ink text-white text-[16px] font-bold">
+            정원 계속 꾸미기
+          </button>
+        </div>
+      `);
+    }
+
+    function showCelebration(category, title) {
+      const theme = CATEGORY_THEMES[category] || CATEGORY_THEMES.customRose;
+      const overlay = document.getElementById('celebration-overlay');
+      const card = document.getElementById('celebration-card');
+      card.innerHTML = `
+        <div class="w-[74px] h-[74px] mx-auto rounded-full flex items-center justify-center mb-4"
+          style="background:${theme.tint}; color:${theme.color};">
+          ${getAnimatedActionIcon(category, 'w-9 h-9')}
+        </div>
+        <h3 class="text-[21px] font-bold text-ink tracking-tight leading-snug">${theme.heading}</h3>
+        <p class="text-[15px] font-medium text-ink-secondary mt-1.5 leading-relaxed break-keep">${theme.sub(title)}</p>
+        <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-canvas text-[13px] font-bold text-ink tabular-nums">
+          <span class="inline-flex items-center gap-1 text-[#0284C7]">${ICONS.droplet('w-3.5 h-3.5')} +${theme.rewardDrops} 물방울</span>
+          <span class="text-ink-muted">·</span>
+          <span class="text-accent">+${theme.rewardXP} XP</span>
+        </div>
+        <button type="button" onclick="closeCelebration()"
+          class="mt-5 w-full min-h-[50px] rounded-[16px] text-white text-[16px] font-bold"
+          style="background:${theme.color};">
+          확인
+        </button>
+      `;
+      overlay.classList.remove('hidden');
+      if (celebTimerId) clearTimeout(celebTimerId);
+      celebTimerId = setTimeout(closeCelebration, 2800);
+    }
+
+    function closeCelebration() {
+      if (celebTimerId) clearTimeout(celebTimerId);
+      document.getElementById('celebration-overlay').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. SMART NOTIFICATION CENTER MODAL & 4 LIVE PUSH PREVIEWS
+    // =========================================================================
+    function openNotificationCenterModal() {
+      const n = state.notifications;
+      const rows = [
+        { key: 'med', title: '복약 알림', desc: '설정 시간 정각 · 미체크 시 30분 뒤 1회 재알림' },
+        { key: 'hospital', title: '병원 방문 알림', desc: '전날 저녁 8시 및 방문 2시간 전 안내' },
+        { key: 'refill', title: '약 소진 알림', desc: '처방 잔여일 5일 전 병원 예약 안내' },
+        { key: 'familyQuiet', title: '가족 조용한 알림', desc: '3일 연속 조금 피곤함 선택 시 가족에게 안부 추천' }
+      ];
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-[20px] font-bold text-ink">맞춤형 스마트 알림</h3>
+            <p class="text-[13px] text-ink-secondary mt-0.5">부담 없이 꼭 필요한 순간만 알려드려요</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+
+        <div class="divide-y divide-divider mb-5">
+          ${rows.map(r => `
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[15px] font-bold text-ink">${r.title}</p>
+                <p class="text-[12px] font-medium text-ink-muted mt-0.5">${r.desc}</p>
+              </div>
+              <button type="button" onclick="toggleNotificationSetting('${r.key}')"
+                class="w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${n[r.key] ? 'bg-accent' : 'bg-line'}">
+                <span class="block w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${n[r.key] ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="pt-4 border-t border-line space-y-2.5">
+          <p class="text-[14px] font-bold text-ink">알림 미리보기 체험</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="previewSmartNotification('med')"
+              class="min-h-[44px] px-3 rounded-xl bg-accent-soft text-accent text-[13px] font-bold text-left">
+              복약 알림 보기
+            </button>
+            <button type="button" onclick="previewSmartNotification('hospital')"
+              class="min-h-[44px] px-3 rounded-xl bg-[#FFF1F2] text-[#E11D48] text-[13px] font-bold text-left">
+              병원 2시간 전
+            </button>
+            <button type="button" onclick="previewSmartNotification('refill')"
+              class="min-h-[44px] px-3 rounded-xl bg-[#FFFBEB] text-[#D97706] text-[13px] font-bold text-left">
+              약 5일 전 소진
+            </button>
+            <button type="button" onclick="previewSmartNotification('familyQuiet')"
+              class="min-h-[44px] px-3 rounded-xl bg-[#EEF2FF] text-[#6366F1] text-[13px] font-bold text-left">
+              가족 조용한 알림
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleNotificationSetting(key) {
+      state.notifications[key] = !state.notifications[key];
+      openNotificationCenterModal();
+    }
+
+    function previewSmartNotification(type) {
+      closeModal();
+      if (type === 'med') {
+        showPushBanner({
+          tag: '하루정원 복약 알림',
+          color: '#00A86B',
+          tint: '#E8F8F1',
+          title: '아침 혈압약 챙기실 시간이에요',
+          body: '식후에 물 한 잔과 함께 편안히 드세요.',
+          actionLabel: '지금 체크하기',
+          onActionCode: "switchViewMode('parent'); switchTab('today'); toggleMedication('m2');"
+        });
+      } else if (type === 'hospital') {
+        const ev = getUpcomingEvent();
+        const place = ev ? ev.place : '서울바른내과';
+        showPushBanner({
+          tag: '병원 방문 2시간 전',
+          color: '#E11D48',
+          tint: '#FFF1F2',
+          title: `2시간 뒤 ${place} 예약이 있어요`,
+          body: '신분증과 복용 중인 약 메모를 챙겨두세요.',
+          actionLabel: '일정 확인하기',
+          onActionCode: "switchViewMode('parent'); switchTab('calendar');"
+        });
+      } else if (type === 'refill') {
+        showPushBanner({
+          tag: '약 소진 5일 전',
+          color: '#D97706',
+          tint: '#FFFBEB',
+          title: '혈압약이 5일치 남았어요',
+          body: '병원 가는 날을 달력에 미리 적어둘까요?',
+          actionLabel: '달력에 적기',
+          onActionCode: "switchViewMode('parent'); switchTab('calendar'); openAddEventModal('2026-12-05');"
+        });
+      } else if (type === 'familyQuiet') {
+        state.parentCondition = 'tired';
+        state.consecutiveTiredDays = 3;
+        showPushBanner({
+          tag: '가족 조용한 알림',
+          color: '#6366F1',
+          tint: '#EEF2FF',
+          title: '어머님이 3일 연속 조금 피곤해요를 누르셨어요',
+          body: '부담 없는 안부 이모티콘을 보내볼까요?',
+          actionLabel: '안부 보내기',
+          onActionCode: "switchViewMode('family');"
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION & VIEW MODE SWITCHING
+    // =========================================================================
+    function resetScrollTop() {
+      const scroller = document.getElementById('app-scroll-body');
+      if (scroller) scroller.scrollTop = 0;
+    }
+
+    function updateHeader() {
+      const titleEl = document.getElementById('header-title');
+      if (!titleEl) return;
+      if (state.viewMode === 'family') {
+        titleEl.textContent = '하루정원 · 가족';
+      } else {
+        const tabTitles = { today: '하루정원', calendar: '하루정원 · 기록', garden: '하루정원 · 정원' };
+        titleEl.textContent = tabTitles[state.activeTab] || '하루정원';
+      }
+    }
+
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      const parentBtn = document.getElementById('seg-parent');
+      const familyBtn = document.getElementById('seg-family');
+      const bottomNav = document.getElementById('bottom-nav');
+
+      if (mode === 'parent') {
+        parentBtn.className = 'min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-bold transition-all bg-ink text-white';
+        familyBtn.className = 'min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-semibold transition-all text-ink-secondary hover:text-ink';
+        bottomNav.classList.remove('hidden');
+        renderParent();
+      } else {
+        familyBtn.className = 'min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-bold transition-all bg-ink text-white';
+        parentBtn.className = 'min-h-[32px] px-2.5 rounded-[9px] text-[12px] font-semibold transition-all text-ink-secondary hover:text-ink';
+        bottomNav.classList.add('hidden');
+        renderFamilyReport();
+      }
+      updateHeader();
+      resetScrollTop();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      if (tab === 'garden') {
+        document.getElementById('garden-dot').classList.add('hidden');
+      }
+      renderParent();
+      updateHeader();
+      resetScrollTop();
+    }
+
+    function updateNavStyles() {
+      ['today', 'calendar', 'garden'].forEach(t => {
+        const el = document.getElementById(`nav-${t}`);
+        if (!el) return;
+        el.className = state.activeTab === t
+          ? 'relative flex flex-col items-center justify-center min-h-[52px] rounded-2xl text-ink transition-colors'
+          : 'relative flex flex-col items-center justify-center min-h-[52px] rounded-2xl text-ink-muted hover:text-ink-secondary transition-colors';
+      });
+    }
+
+    function renderParent() {
+      updateNavStyles();
+      updateHeader();
+      const container = document.getElementById('app-scroll-body');
+      if (state.activeTab === 'today') {
+        container.innerHTML = renderTodayTab();
+      } else if (state.activeTab === 'calendar') {
+        container.innerHTML = renderCalendarTab();
+      } else {
+        container.innerHTML = renderGardenTab();
+        bindGardenInteractions();
+      }
+    }
+
+    // =========================================================================
+    // 9. TAB 1: 내 하루 (PARENT HOME)
+    // =========================================================================
+    function renderTodayTab() {
+      const prog = getProgress();
+      const medTheme = CATEGORY_THEMES.med;
+      const childSt = CHILD_STATUSES[state.childStatus] || CHILD_STATUSES.work;
+      const famEmo = FAMILY_EMOTICONS[state.latestFamilySticker.id] || FAMILY_EMOTICONS.relieved;
+      const upcomingEv = getUpcomingEvent();
+      const evMeta = upcomingEv ? (EVENT_TYPES[upcomingEv.type] || EVENT_TYPES.hospital) : null;
+
+      const conditionCardsHTML = Object.keys(CONDITION_EMOTICONS).map(k => {
+        const c = CONDITION_EMOTICONS[k];
+        const active = state.parentCondition === k;
+        return `
+          <button type="button" onclick="setParentCondition('${k}')"
+            class="flex flex-col items-center justify-center py-3 px-2 rounded-[18px] border-2 transition-all active:scale-95"
+            style="${active ? `background:${c.tint}; border-color:${c.color};` : 'background:#F2F4F6; border-color:transparent;'}">
+            <div class="${active ? 'emo-pop' : ''}">${c.svg}</div>
+            <span class="text-[13px] font-bold mt-1.5" style="color:${active ? c.color : '#6B7684'};">${c.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const replyButtonsHTML = Object.values(PARENT_REPLY_EMOTICONS).map(rep => {
+        const isSent = state.latestParentReply && state.latestParentReply.id === rep.id;
+        const isPop = state.lastPoppedReplyId === rep.id;
+        return `
+          <button type="button" onclick="sendParentReply('${rep.id}')"
+            class="flex flex-col items-center justify-center py-2.5 px-1 rounded-[16px] border transition-all active:scale-95 ${isPop ? 'emo-pop' : ''}"
+            style="${isSent ? `background:${rep.bg}; border-color:${rep.color}; color:${rep.color};` : 'background:#F2F4F6; border-color:transparent; color:#6B7684;'}">
+            <div style="color:${rep.color};">${rep.svg}</div>
+            <span class="text-[12px] font-bold mt-1 whitespace-nowrap" style="color:${isSent ? rep.color : '#191F28'};">${rep.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const medGroupsHTML = TIME_SLOTS.map(slot => {
+        const meds = state.medications.filter(m => m.timeSlot === slot);
+        if (!meds.length) return '';
+        const rows = meds.map((m, idx) => {
+          const isAnim = state.lastAnimatedMedId === m.id;
+          const lowDays = m.daysLeft && m.daysLeft <= 5;
+          return `
+            <div class="py-3.5 ${idx > 0 ? 'border-t border-divider' : ''} flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center"
+                  style="background:${medTheme.tint}; color:${medTheme.color};">
+                  ${m.completed ? ICONS.check('w-5 h-5') : getAnimatedActionIcon('med', 'w-5 h-5')}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-[17px] font-bold ${m.completed ? 'text-ink-muted line-through' : 'text-ink'} truncate">${m.name}</p>
+                    ${lowDays ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FFFBEB] text-[#D97706] tabular-nums">${m.daysLeft}일분 남음</span>` : ''}
+                  </div>
+                  ${m.completed
+                    ? `<p class="text-[13px] font-bold tabular-nums mt-0.5" style="color:${medTheme.color};">${m.completedTime} 복용 완료</p>`
+                    : `<p class="text-[13px] font-medium text-ink-muted mt-0.5">복용 전</p>`
+                  }
+                </div>
+              </div>
+              <button type="button" onclick="toggleMedication('${m.id}')"
+                class="relative shrink-0 min-h-[44px] min-w-[74px] px-4 rounded-[14px] text-[15px] font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                style="${m.completed ? `background:${medTheme.tint}; color:${medTheme.color};` : `background:${medTheme.color}; color:#FFFFFF;`}">
+                ${isAnim ? `<span class="ripple-ring"></span>` : ''}
+                ${m.completed ? `${ICONS.check('w-4 h-4')}<span>완료</span>` : `<span>복용</span>`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="pt-3 first:pt-0">
+            <p class="text-[13px] font-bold text-ink-muted mb-1">${slot}</p>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      const routinesHTML = state.routines.map((r, idx) => {
+        const theme = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.customRose;
+        return `
+          <button type="button" onclick="handleRoutineClick('${r.id}')"
+            class="w-full text-left py-4 ${idx > 0 ? 'border-t border-divider' : ''} flex items-center justify-between gap-3 active:opacity-80 transition-opacity">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl shrink-0 flex items-center justify-center"
+                style="background:${theme.tint}; color:${theme.color};">
+                ${r.completed ? ICONS.check('w-5 h-5') : getAnimatedActionIcon(r.category, 'w-6 h-6')}
+              </div>
+              <div class="min-w-0">
+                <p class="text-[17px] font-bold ${r.completed ? 'text-ink-muted line-through' : 'text-ink'} truncate">${r.title}</p>
+                <p class="text-[13px] font-medium mt-0.5" style="color:${r.completed ? theme.color : '#8B95A1'};">
+                  ${r.completed ? '오늘 완료했어요' : `${theme.name} · ${r.duration}`}
+                </p>
+              </div>
+            </div>
+            <div class="shrink-0">
+              ${r.completed
+                ? `<span class="text-[13px] font-bold px-3 py-1.5 rounded-xl" style="background:${theme.tint}; color:${theme.color};">완료</span>`
+                : `<span class="text-[14px] font-bold text-white px-3.5 py-2 rounded-xl" style="background:${theme.color};">${r.type === 'onetap' ? '체크' : '시작'}</span>`
+              }
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="px-5 pt-5 pb-8 space-y-5">
+          <!-- Greeting & Progress -->
+          <div class="space-y-3">
+            <div>
+              <p class="text-[14px] font-semibold text-ink-secondary">2026년 12월 1일 화요일</p>
+              <h1 class="text-[24px] font-bold text-ink tracking-tight mt-0.5">오늘도 활기찬 하루 보내세요</h1>
+            </div>
+            <div class="bg-surface rounded-[22px] p-4 border border-line/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[14px] font-bold text-ink-secondary">오늘의 달성률</span>
+                <span class="text-[15px] font-bold text-accent tabular-nums">${prog.done} / ${prog.total} 완료 (${prog.percent}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-canvas rounded-full overflow-hidden">
+                <div class="h-full bg-accent rounded-full transition-all duration-500" style="width:${prog.percent}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Hospital / Schedule Card -->
+          ${upcomingEv ? `
+            <button type="button" onclick="state.selectedDate='${upcomingEv.dateKey}'; switchTab('calendar');"
+              class="w-full text-left bg-surface rounded-[22px] p-4 border border-line/70 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center"
+                  style="background:${evMeta.tint}; color:${evMeta.color};">
+                  ${evMeta.svg('w-5 h-5')}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[12px] font-bold" style="color:${evMeta.color};">다가오는 ${evMeta.label} 일정</p>
+                  <p class="text-[16px] font-bold text-ink truncate mt-0.5">${formatDateKorean(upcomingEv.dateKey)} ${upcomingEv.ampm} ${upcomingEv.hour} · ${upcomingEv.place}</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-[12px] font-bold px-2.5 py-1 rounded-lg bg-canvas text-ink-secondary">${upcomingEv.remind}</span>
+            </button>
+          ` : ''}
+
+          <!-- 1-Second Parent Condition Check -->
+          <section class="bg-surface rounded-[24px] p-4 border border-line/60 space-y-3">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-[17px] font-bold text-ink">오늘의 컨디션</h2>
+              <span class="text-[12px] font-semibold text-ink-muted tabular-nums">${state.parentConditionTime}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">${conditionCardsHTML}</div>
+          </section>
+
+          <!-- Zero-Burden Family Emoticon Board -->
+          <section class="bg-surface rounded-[24px] p-4 border border-line/60 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-[17px] font-bold text-ink">가족의 안부</h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-bold"
+                style="background:${childSt.tint}; color:${childSt.color};">
+                ${childSt.svg}
+                <span>${state.latestFamilySticker.sender} · ${childSt.label}</span>
+              </span>
+            </div>
+
+            <div class="rounded-[20px] p-4 flex items-center gap-4 border ${state.lastPoppedStickerId ? 'emo-pop' : ''}"
+              style="background:${famEmo.bg}; border-color:${famEmo.border};">
+              <div class="shrink-0">${famEmo.svg}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[13px] font-bold" style="color:${famEmo.color};">${state.latestFamilySticker.sender}</span>
+                  <span class="text-[12px] font-medium text-ink-muted tabular-nums">${state.latestFamilySticker.time}</span>
+                </div>
+                <p class="text-[20px] font-bold text-ink tracking-tight mt-0.5">${famEmo.label}</p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[13px] font-bold text-ink-secondary">이모티콘으로 간편 답장</span>
+                ${state.latestParentReply ? `<span class="text-[12px] font-bold text-accent tabular-nums">${state.latestParentReply.time} 보냄</span>` : ''}
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">${replyButtonsHTML}</div>
+            </div>
+          </section>
+
+          <!-- Time-of-Day Medications -->
+          <section class="bg-surface rounded-[24px] p-5 border border-line/60">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[18px] font-bold text-ink">오늘의 약 · 영양제</h2>
+              <button type="button" onclick="openAddMedModal()"
+                class="min-h-[38px] px-3 rounded-xl bg-canvas hover:bg-line text-ink text-[13px] font-bold inline-flex items-center gap-1 transition-colors">
+                ${ICONS.plus('w-3.5 h-3.5')}
+                <span>약 추가</span>
+              </button>
+            </div>
+            <div class="space-y-2">${medGroupsHTML}</div>
+          </section>
+
+          <!-- Daily Routines -->
+          <section class="bg-surface rounded-[24px] px-5 pt-5 pb-2 border border-line/60">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-[18px] font-bold text-ink">오늘의 건강 루틴</h2>
+              <button type="button" onclick="openAddRoutineModal()"
+                class="min-h-[38px] px-3 rounded-xl bg-canvas hover:bg-line text-ink text-[13px] font-bold inline-flex items-center gap-1 transition-colors">
+                ${ICONS.plus('w-3.5 h-3.5')}
+                <span>루틴 추가</span>
+              </button>
+            </div>
+            <div>${routinesHTML}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    function setParentCondition(id) {
+      state.parentCondition = id;
+      state.parentConditionTime = getNowKoreanTime();
+      state.consecutiveTiredDays = id === 'tired' ? Math.max(1, state.consecutiveTiredDays + 1) : 0;
+      renderParent();
+      showToast(`오늘의 컨디션: '${CONDITION_EMOTICONS[id].label}' (가족에게 공유됨)`);
+    }
+
+    function sendParentReply(id) {
+      const rep = PARENT_REPLY_EMOTICONS[id];
+      if (!rep) return;
+      state.latestParentReply = { id, time: getNowKoreanTime() };
+      state.lastPoppedReplyId = id;
+      renderParent();
+      showToast(`'${rep.label}' 이모티콘을 보냈어요`);
+      setTimeout(() => { state.lastPoppedReplyId = null; }, 450);
+    }
+
+    function toggleMedication(id) {
+      const m = state.medications.find(x => x.id === id);
+      if (!m) return;
+      if (m.completed) {
+        m.completed = false;
+        m.completedTime = null;
+        state.lastAnimatedMedId = null;
+        syncTodayCalendar();
+        renderParent();
+        showToast(`${m.name} 복용 체크를 해제했습니다`);
+      } else {
+        m.completed = true;
+        m.completedTime = getNowKoreanTime();
+        state.lastAnimatedMedId = id;
+        syncTodayCalendar();
+        const t = CATEGORY_THEMES.med;
+        grantGardenRewards(t.rewardXP, t.rewardDrops, t.rewardSun, false);
+        renderParent();
+        showCelebration('med', m.name);
+        setTimeout(() => { state.lastAnimatedMedId = null; }, 700);
+      }
+    }
+
+    function handleRoutineClick(id) {
+      const r = state.routines.find(x => x.id === id);
+      if (!r) return;
+      if (r.type === 'onetap') {
+        if (r.completed) {
+          r.completed = false;
+          syncTodayCalendar();
+          renderParent();
+          showToast(`${r.title} 완료를 취소했습니다`);
+        } else {
+          r.completed = true;
+          syncTodayCalendar();
+          const t = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.customRose;
+          grantGardenRewards(t.rewardXP, t.rewardDrops, t.rewardSun, false);
+          renderParent();
+          showCelebration(r.category, r.title);
+        }
+      } else {
+        openExecutionSheet(r);
+      }
+    }
+
+    // =========================================================================
+    // 10. ADD MEDICATION & ADD ROUTINE MODALS
+    // =========================================================================
+    function openAddMedModal() {
+      state.tempMedCustom = '';
+      state.tempMedSlot = '아침 식후';
+      renderAddMedModal();
+    }
+
+    function renderAddMedModal() {
+      const slotsHTML = TIME_SLOTS.map(slot => `
+        <button type="button" onclick="state.tempMedSlot='${slot}'; renderAddMedModal();"
+          class="min-h-[42px] rounded-xl text-[13px] font-bold transition-colors ${
+            state.tempMedSlot === slot ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'
+          }">${slot}</button>
+      `).join('');
+
+      const presetsHTML = MED_PRESETS.map(name => `
+        <button type="button" onclick="state.tempMedCustom='${name}'; renderAddMedModal();"
+          class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold transition-colors ${
+            state.tempMedCustom === name ? 'bg-accent-soft text-accent ring-1 ring-accent' : 'bg-canvas text-ink-secondary hover:text-ink'
+          }">${name}</button>
+      `).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-[20px] font-bold text-ink">약 · 영양제 추가</h3>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+        <div class="space-y-5">
+          <div>
+            <p class="text-[14px] font-bold text-ink-secondary mb-2">복용 시간대</p>
+            <div class="grid grid-cols-2 gap-2">${slotsHTML}</div>
+          </div>
+          <div>
+            <p class="text-[14px] font-bold text-ink-secondary mb-2">자주 드시는 약 선택</p>
+            <div class="flex flex-wrap gap-2">${presetsHTML}</div>
+          </div>
+          <div>
+            <label for="med-custom-input" class="block text-[14px] font-bold text-ink-secondary mb-2">약 이름 직접 입력</label>
+            <input id="med-custom-input" type="text" value="${state.tempMedCustom}"
+              oninput="state.tempMedCustom = this.value"
+              placeholder="예: 관절 영양제, 갑상선약"
+              class="w-full min-h-[52px] px-4 rounded-[16px] bg-canvas text-[16px] font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent"/>
+          </div>
+          <button type="button" onclick="confirmAddMedication()"
+            class="w-full min-h-[54px] rounded-[16px] bg-accent hover:bg-accent-dark text-white text-[16px] font-bold transition-colors">
+            추가하기
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmAddMedication() {
+      const name = state.tempMedCustom.trim();
+      if (!name) {
+        showToast('약 이름을 선택하거나 직접 입력해 주세요');
+        return;
+      }
+      state.medications.push({
+        id: 'm-' + Date.now(),
+        name,
+        timeSlot: state.tempMedSlot,
+        daysLeft: 30,
+        completed: false,
+        completedTime: null
+      });
+      syncTodayCalendar();
+      closeModal();
+      renderParent();
+      showToast(`${state.tempMedSlot}에 '${name}'을(를) 추가했습니다`);
+    }
+
+    function openAddRoutineModal() {
+      state.tempRoutineName = '';
+      state.tempRoutineType = 'onetap';
+      state.tempRoutineColor = 'customRose';
+      renderAddRoutineModal();
+    }
+
+    function renderAddRoutineModal() {
+      const presetsHTML = ROUTINE_PRESETS.map(p => `
+        <button type="button" onclick="state.tempRoutineName='${p.title}'; state.tempRoutineColor='${p.category}'; renderAddRoutineModal();"
+          class="min-h-[40px] px-3.5 rounded-xl text-[14px] font-bold transition-colors ${
+            state.tempRoutineName === p.title ? 'bg-accent-soft text-accent ring-1 ring-accent' : 'bg-canvas text-ink-secondary hover:text-ink'
+          }">${p.title}</button>
+      `).join('');
+
+      const colorChoices = [
+        { key: 'customRose', label: '로즈 핑크' },
+        { key: 'customTeal', label: '민트 틸' },
+        { key: 'water', label: '스카이 블루' },
+        { key: 'stretch', label: '코랄 오렌지' }
+      ];
+
+      openModal(`
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-[20px] font-bold text-ink">새 루틴 추가</h3>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+        <div class="space-y-5">
+          <div>
+            <p class="text-[14px] font-bold text-ink-secondary mb-2">추천 루틴 선택</p>
+            <div class="flex flex-wrap gap-2">${presetsHTML}</div>
+          </div>
+          <div>
+            <label for="routine-custom-input" class="block text-[14px] font-bold text-ink-secondary mb-2">루틴 이름 직접 입력</label>
+            <input id="routine-custom-input" type="text" value="${state.tempRoutineName}"
+              oninput="state.tempRoutineName = this.value"
+              placeholder="예: 저녁 20분 걷기, 책 5페이지 읽기"
+              class="w-full min-h-[52px] px-4 rounded-[16px] bg-canvas text-[16px] font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent"/>
+          </div>
+          <div>
+            <p class="text-[14px] font-bold text-ink-secondary mb-2">아이콘 · 색상 테마</p>
+            <div class="grid grid-cols-2 gap-2">
+              ${colorChoices.map(c => {
+                const th = CATEGORY_THEMES[c.key];
+                const active = state.tempRoutineColor === c.key;
+                return `
+                  <button type="button" onclick="state.tempRoutineColor='${c.key}'; renderAddRoutineModal();"
+                    class="min-h-[46px] px-3 rounded-xl flex items-center gap-2.5 text-[14px] font-bold transition-all border"
+                    style="${active ? `background:${th.tint}; color:${th.color}; border-color:${th.color};` : 'background:#F2F4F6; color:#6B7684; border-color:transparent;'}">
+                    ${getAnimatedActionIcon(c.key, 'w-5 h-5')}
+                    <span>${c.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div>
+            <p class="text-[14px] font-bold text-ink-secondary mb-2">실행 방식</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="state.tempRoutineType='onetap'; renderAddRoutineModal();"
+                class="min-h-[46px] rounded-xl text-[15px] font-bold transition-colors ${
+                  state.tempRoutineType === 'onetap' ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'
+                }">원터치 체크</button>
+              <button type="button" onclick="state.tempRoutineType='timer'; renderAddRoutineModal();"
+                class="min-h-[46px] rounded-xl text-[15px] font-bold transition-colors ${
+                  state.tempRoutineType === 'timer' ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'
+                }">타이머 (10분)</button>
+            </div>
+          </div>
+          <button type="button" onclick="confirmAddRoutine()"
+            class="w-full min-h-[54px] rounded-[16px] bg-ink text-white text-[16px] font-bold transition-colors">
+            루틴 추가하기
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmAddRoutine() {
+      const title = state.tempRoutineName.trim();
+      if (!title) {
+        showToast('루틴 이름을 선택하거나 직접 입력해 주세요');
+        return;
+      }
+      const isTimer = state.tempRoutineType === 'timer';
+      state.routines.push({
+        id: 'r-' + Date.now(),
+        title,
+        duration: isTimer ? '10분' : '1분',
+        type: state.tempRoutineType,
+        category: state.tempRoutineColor,
+        seconds: isTimer ? 600 : undefined,
+        guide: '편안한 마음으로 오늘의 루틴을 진행해 보세요.',
+        completed: false
+      });
+      syncTodayCalendar();
+      closeModal();
+      renderParent();
+      showToast(`'${title}' 루틴을 추가했습니다`);
+    }
+
+    // =========================================================================
+    // 11. EXECUTION SHEET (TIMER / VOICE / REAL CAMERA PHOTO)
+    // =========================================================================
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    function clearExecTimers() {
+      if (timerId) clearInterval(timerId);
+      if (voiceId) clearInterval(voiceId);
+      timerId = null;
+      voiceId = null;
+    }
+
+    function closeExecutionSheet() {
+      clearExecTimers();
+      stopCameraStream();
+      document.getElementById('execution-sheet').classList.add('hidden');
+    }
+
+    function openExecutionSheet(r) {
+      clearExecTimers();
+      stopCameraStream();
+      if (r.type === 'photo') {
+        openPhotoCaptureSheet(r.id);
+        return;
+      }
+      const theme = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.stretch;
+      const sheet = document.getElementById('execution-sheet');
+      sheet.classList.remove('hidden');
+
+      let body = '';
+      if (r.type === 'timer') {
+        timerLeft = r.seconds || 600;
+        timerRunning = false;
+        body = `
+          <div class="flex-1 flex flex-col items-center justify-between px-6 py-8 text-center">
+            <p class="text-[16px] font-medium text-ink-secondary leading-relaxed max-w-[280px]">${r.guide || '편안한 속도로 함께 진행해 보세요.'}</p>
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke="#F2F4F6" stroke-width="8" fill="none"/>
+                <circle id="exec-ring" cx="60" cy="60" r="52" stroke="${theme.color}" stroke-width="8" fill="none"
+                  stroke-dasharray="326.7" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-300"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="exec-time" class="text-[42px] font-bold text-ink tabular-nums tracking-tight">10:00</span>
+                <span class="text-[14px] font-medium text-ink-muted mt-1">남은 시간</span>
+              </div>
+            </div>
+            <div class="w-full space-y-3">
+              <button type="button" id="btn-timer-main" onclick="toggleTimer('${r.id}')"
+                class="w-full min-h-[56px] rounded-[16px] text-white text-[17px] font-bold transition-colors"
+                style="background:${theme.color};">시작하기</button>
+              <button type="button" onclick="fastDemoTimer('${r.id}')"
+                class="w-full min-h-[44px] text-[14px] font-semibold text-ink-secondary hover:text-ink">5초 빠르게 체험하기</button>
+            </div>
+          </div>
+        `;
+      } else if (r.type === 'voice') {
+        isRecording = false;
+        transcriptText = state.calendarLogs['2026-12-01'].voiceText || '';
+        body = `
+          <div class="flex-1 flex flex-col items-center justify-between px-6 py-8 text-center">
+            <div class="w-full text-left">
+              <p class="text-[13px] font-bold mb-1.5" style="color:${theme.color};">오늘의 질문</p>
+              <h3 class="text-[21px] font-bold text-ink leading-snug">${r.guide}</h3>
+            </div>
+            <div class="flex flex-col items-center my-4">
+              <div id="voice-wave" class="hidden h-9 flex items-center justify-center gap-1.5 mb-5">
+                <span class="w-1.5 h-7 rounded-full bar-1" style="background:${theme.color};"></span>
+                <span class="w-1.5 h-9 rounded-full bar-2" style="background:${theme.color};"></span>
+                <span class="w-1.5 h-6 rounded-full bar-3" style="background:${theme.color};"></span>
+                <span class="w-1.5 h-8 rounded-full bar-4" style="background:${theme.color};"></span>
+                <span class="w-1.5 h-6 rounded-full bar-5" style="background:${theme.color};"></span>
+              </div>
+              <button type="button" id="btn-mic-circle" onclick="toggleVoiceCapture()"
+                class="w-24 h-24 rounded-full text-white flex items-center justify-center shadow-lg active:scale-95 transition-all"
+                style="background:${theme.color};">
+                ${getAnimatedActionIcon('voice', 'w-9 h-9')}
+              </button>
+              <p id="mic-status" class="text-[14px] font-semibold text-ink-secondary mt-3.5">마이크를 눌러 편하게 말씀해 주세요</p>
+            </div>
+            <div class="w-full space-y-4">
+              <div class="w-full bg-canvas rounded-[18px] p-4 min-h-[96px] text-left">
+                <p id="voice-text" class="text-[16px] font-medium text-ink leading-relaxed">
+                  ${transcriptText || '<span class="text-ink-muted">말씀하신 내용이 이곳에 자동으로 기록됩니다.</span>'}
+                </p>
+              </div>
+              <button type="button" id="btn-voice-done" onclick="finishRoutine('${r.id}')" ${transcriptText ? '' : 'disabled'}
+                class="w-full min-h-[56px] rounded-[16px] text-[17px] font-bold transition-colors ${
+                  transcriptText ? 'text-white' : 'bg-canvas text-ink-muted'
+                }"
+                style="${transcriptText ? `background:${theme.color};` : ''}">저장하고 완료하기</button>
+            </div>
+          </div>
+        `;
+      }
+
+      sheet.innerHTML = `
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between shrink-0">
+          <button type="button" onclick="closeExecutionSheet()" class="p-2 -ml-2 text-ink rounded-full hover:bg-canvas">${ICONS.back('w-6 h-6')}</button>
+          <span class="text-[17px] font-bold text-ink">${r.title}</span>
+          <div class="w-10"></div>
+        </div>
+        ${body}
+      `;
+    }
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateRing(left, total) {
+      const tEl = document.getElementById('exec-time');
+      const rEl = document.getElementById('exec-ring');
+      if (tEl) tEl.textContent = formatMMSS(Math.max(0, left));
+      if (rEl) rEl.style.strokeDashoffset = 326.7 * (1 - left / total);
+    }
+
+    function toggleTimer(routineId) {
+      const r = state.routines.find(x => x.id === routineId);
+      const theme = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.stretch;
+      const total = r.seconds || 600;
+      const btn = document.getElementById('btn-timer-main');
+      if (timerRunning) {
+        clearInterval(timerId);
+        timerRunning = false;
+        btn.textContent = '계속하기';
+        btn.style.background = theme.color;
+        btn.style.color = '#FFFFFF';
+      } else {
+        timerRunning = true;
+        btn.textContent = '일시정지';
+        btn.style.background = '#F2F4F6';
+        btn.style.color = '#191F28';
+        timerId = setInterval(() => {
+          timerLeft--;
+          updateRing(timerLeft, total);
+          if (timerLeft <= 0) {
+            clearInterval(timerId);
+            finishRoutine(routineId);
+          }
+        }, 1000);
+      }
+    }
+
+    function fastDemoTimer(routineId) {
+      const r = state.routines.find(x => x.id === routineId);
+      const theme = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.stretch;
+      clearInterval(timerId);
+      timerLeft = 5;
+      timerRunning = true;
+      const btn = document.getElementById('btn-timer-main');
+      if (btn) {
+        btn.textContent = '5초 체험 진행 중';
+        btn.style.background = theme.tint;
+        btn.style.color = theme.color;
+      }
+      updateRing(timerLeft, 5);
+      timerId = setInterval(() => {
+        timerLeft--;
+        updateRing(timerLeft, 5);
+        if (timerLeft <= 0) {
+          clearInterval(timerId);
+          finishRoutine(routineId);
+        }
+      }, 1000);
+    }
+
+    function toggleVoiceCapture() {
+      const theme = CATEGORY_THEMES.voice;
+      const sample = '오전에 동네 공원을 천천히 걸었는데 겨울 공기가 참 상쾌했다.';
+      const wave = document.getElementById('voice-wave');
+      const status = document.getElementById('mic-status');
+      const textEl = document.getElementById('voice-text');
+      const doneBtn = document.getElementById('btn-voice-done');
+
+      if (!isRecording) {
+        isRecording = true;
+        transcriptText = '';
+        wave.classList.remove('hidden');
+        status.textContent = '듣고 있습니다 · 다시 누르면 멈춥니다';
+        let idx = 0;
+        voiceId = setInterval(() => {
+          idx += 2;
+          transcriptText = sample.slice(0, idx);
+          textEl.textContent = transcriptText;
+          if (idx >= sample.length) stopRec();
+        }, 60);
+      } else {
+        stopRec();
+      }
+
+      function stopRec() {
+        clearInterval(voiceId);
+        isRecording = false;
+        wave.classList.add('hidden');
+        status.textContent = '기록이 완료되었습니다';
+        if (transcriptText.trim()) {
+          doneBtn.disabled = false;
+          doneBtn.className = 'w-full min-h-[56px] rounded-[16px] text-white text-[17px] font-bold';
+          doneBtn.style.background = theme.color;
+        }
+      }
+    }
+
+    function finishRoutine(id) {
+      clearExecTimers();
+      const r = state.routines.find(x => x.id === id);
+      if (r) {
+        r.completed = true;
+        if (r.type === 'voice' && transcriptText) {
+          state.calendarLogs['2026-12-01'].voiceText = transcriptText;
+        }
+        const t = CATEGORY_THEMES[r.category] || CATEGORY_THEMES.customRose;
+        grantGardenRewards(t.rewardXP, t.rewardDrops, t.rewardSun, false);
+      }
+      syncTodayCalendar();
+      closeExecutionSheet();
+      renderParent();
+      if (r) showCelebration(r.category, r.title);
+    }
+
+    // --- REAL CAMERA + QUICK CAPTION CHIPS ---
+    function openPhotoCaptureSheet(routineId = 'r4') {
+      clearExecTimers();
+      stopCameraStream();
+      activePhotoRoutineId = routineId;
+      photoStep = 'camera';
+      capturedPhotoDataUrl = '';
+      photoCaptionDraft = QUICK_PHOTO_CAPTIONS[0];
+      cameraError = false;
+      document.getElementById('execution-sheet').classList.remove('hidden');
+      renderPhotoSheet();
+      startRealCamera();
+    }
+
+    async function startRealCamera() {
+      stopCameraStream();
+      cameraError = false;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraError = true;
+        renderPhotoSheet();
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacingMode },
+          audio: false
+        });
+        const video = document.getElementById('camera-video');
+        if (video) {
+          video.srcObject = cameraStream;
+          await video.play().catch(() => {});
+        }
+      } catch (err) {
+        cameraError = true;
+        renderPhotoSheet();
+      }
+    }
+
+    function switchCameraFacing() {
+      cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+      startRealCamera();
+      showToast(cameraFacingMode === 'environment' ? '후면 카메라로 전환합니다' : '전면 카메라로 전환합니다');
+    }
+
+    function captureFromCamera() {
+      const video = document.getElementById('camera-video');
+      if (video && cameraStream && video.videoWidth > 0) {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        capturedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        stopCameraStream();
+        photoStep = 'caption';
+        renderPhotoSheet();
+      } else {
+        captureSamplePhoto();
+      }
+    }
+
+    function captureSamplePhoto() {
+      const scenes = ['sky', 'park'];
+      const scene = scenes[sampleSceneIdx % scenes.length];
+      sampleSceneIdx++;
+      capturedPhotoDataUrl = generateScenicPhotoDataURL(scene);
+      stopCameraStream();
+      photoStep = 'caption';
+      renderPhotoSheet();
+    }
+
+    function handleDevicePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        capturedPhotoDataUrl = e.target.result;
+        stopCameraStream();
+        photoStep = 'caption';
+        renderPhotoSheet();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function retakePhoto() {
+      capturedPhotoDataUrl = '';
+      photoStep = 'camera';
+      renderPhotoSheet();
+      startRealCamera();
+    }
+
+    function pickQuickPhotoCaption(text) {
+      photoCaptionDraft = text;
+      renderPhotoSheet();
+    }
+
+    function savePhotoAndComplete() {
+      const caption = photoCaptionDraft.trim() || QUICK_PHOTO_CAPTIONS[0];
+      state.photos.unshift({
+        id: 'p-' + Date.now(),
+        dataUrl: capturedPhotoDataUrl,
+        caption,
+        dateKey: '2026-12-01',
+        dateLabel: '12월 1일 (오늘)',
+        timeLabel: getNowKoreanTime(),
+        likes: 0,
+        likedByParent: false,
+        likedByFamily: false,
+        warmCount: 0,
+        warmedByParent: false
+      });
+
+      const r = state.routines.find(x => x.id === activePhotoRoutineId) || state.routines.find(x => x.type === 'photo');
+      if (r) r.completed = true;
+
+      const t = CATEGORY_THEMES.photo;
+      grantGardenRewards(t.rewardXP, t.rewardDrops, t.rewardSun, false);
+      syncTodayCalendar();
+      closeExecutionSheet();
+      renderParent();
+      showCelebration('photo', r ? r.title : '오늘의 사진');
+    }
+
+    function renderPhotoSheet() {
+      const theme = CATEGORY_THEMES.photo;
+      const sheet = document.getElementById('execution-sheet');
+      const titleText = photoStep === 'camera' ? '오늘의 사진 촬영' : '오늘의 한마디 선택';
+
+      let body = '';
+      if (photoStep === 'camera') {
+        body = `
+          <div class="flex-1 flex flex-col justify-between px-5 py-5 overflow-y-auto no-scrollbar">
+            <div class="relative w-full aspect-[4/3] rounded-[24px] overflow-hidden bg-ink flex items-center justify-center">
+              ${cameraError ? `
+                <div class="w-full h-full bg-canvas flex flex-col items-center justify-center px-6 text-center">
+                  <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-3" style="background:${theme.tint}; color:${theme.color};">
+                    ${getAnimatedActionIcon('photo', 'w-7 h-7')}
+                  </div>
+                  <p class="text-[17px] font-bold text-ink">카메라를 바로 열 수 없어요</p>
+                  <p class="text-[14px] font-medium text-ink-secondary mt-1.5 leading-relaxed">
+                    기기 앨범에서 사진을 고르거나<br/>샘플 사진으로 바로 체험해 보세요.
+                  </p>
+                  <div class="w-full mt-5 space-y-2.5">
+                    <label class="w-full min-h-[48px] rounded-[14px] text-white text-[15px] font-bold flex items-center justify-center gap-2 cursor-pointer" style="background:${theme.color};">
+                      ${ICONS.image('w-5 h-5')}
+                      <span>기기에서 사진 고르기</span>
+                      <input type="file" accept="image/*" capture="environment" onchange="handleDevicePhotoUpload(event)" class="hidden"/>
+                    </label>
+                    <button type="button" onclick="captureSamplePhoto()"
+                      class="w-full min-h-[48px] rounded-[14px] bg-surface border border-line text-ink text-[15px] font-bold flex items-center justify-center gap-2">
+                      ${ICONS.sparkles('w-4 h-4')}
+                      <span>샘플 사진으로 체험하기</span>
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <div class="absolute top-3 left-3 bg-ink/60 backdrop-blur-sm text-white text-[12px] font-semibold px-3 py-1 rounded-full">실시간 카메라</div>
+              `}
+            </div>
+
+            <div class="pt-5 pb-2 space-y-4">
+              <div class="flex items-center justify-around">
+                <label class="w-14 h-14 rounded-2xl bg-canvas hover:bg-line text-ink flex flex-col items-center justify-center cursor-pointer transition-colors">
+                  ${ICONS.image('w-5 h-5')}
+                  <span class="text-[11px] font-bold mt-0.5">앨범</span>
+                  <input type="file" accept="image/*" capture="environment" onchange="handleDevicePhotoUpload(event)" class="hidden"/>
+                </label>
+
+                <button type="button" onclick="captureFromCamera()" aria-label="촬영"
+                  class="w-[74px] h-[74px] rounded-full border-4 p-1.5 flex items-center justify-center active:scale-95 transition-transform"
+                  style="border-color:${theme.color};">
+                  <span class="w-full h-full rounded-full block" style="background:${theme.color};"></span>
+                </button>
+
+                <button type="button" onclick="switchCameraFacing()"
+                  class="w-14 h-14 rounded-2xl bg-canvas hover:bg-line text-ink flex flex-col items-center justify-center transition-colors">
+                  ${ICONS.switchCam('w-5 h-5')}
+                  <span class="text-[11px] font-bold mt-0.5">전환</span>
+                </button>
+              </div>
+              ${!cameraError ? `
+                <button type="button" onclick="captureSamplePhoto()"
+                  class="w-full min-h-[44px] rounded-xl text-[14px] font-semibold text-ink-secondary hover:text-ink">
+                  샘플 사진으로 체험하기
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="flex-1 flex flex-col justify-between px-5 py-5 overflow-y-auto no-scrollbar">
+            <div class="space-y-4">
+              <div class="w-full aspect-[4/3] rounded-[22px] overflow-hidden bg-canvas border border-line">
+                <img src="${capturedPhotoDataUrl}" alt="촬영한 사진" class="w-full h-full object-cover"/>
+              </div>
+              <div>
+                <p class="text-[15px] font-bold text-ink mb-2.5">기본 문구를 골라보세요</p>
+                <div class="flex flex-col gap-2">
+                  ${QUICK_PHOTO_CAPTIONS.map(cap => {
+                    const active = photoCaptionDraft === cap;
+                    return `
+                      <button type="button" onclick="pickQuickPhotoCaption('${cap}')"
+                        class="w-full text-left min-h-[48px] px-4 rounded-[14px] text-[15px] font-bold transition-all border"
+                        style="${active ? `background:${theme.tint}; color:${theme.color}; border-color:${theme.color};` : 'background:#F2F4F6; color:#191F28; border-color:transparent;'}">
+                        ${cap}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="pt-5 grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="retakePhoto()" class="min-h-[54px] rounded-[16px] bg-canvas text-ink text-[15px] font-bold">다시 찍기</button>
+              <button type="button" onclick="savePhotoAndComplete()" class="col-span-2 min-h-[54px] rounded-[16px] text-white text-[16px] font-bold" style="background:${theme.color};">
+                갤러리에 저장하기
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      sheet.innerHTML = `
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between shrink-0">
+          <button type="button" onclick="closeExecutionSheet()" class="p-2 -ml-2 text-ink rounded-full hover:bg-canvas">${ICONS.back('w-6 h-6')}</button>
+          <span class="text-[17px] font-bold text-ink">${titleText}</span>
+          <div class="w-10"></div>
+        </div>
+        ${body}
+      `;
+    }
+
+    // =========================================================================
+    // 12. TAB 2: 기록 (건강 달력 & 병원 일정 + 사진 갤러리)
+    // =========================================================================
+    function switchRecordSubTab(sub) {
+      state.recordSubTab = sub;
+      renderParent();
+    }
+
+    function openAddEventModal(dateKey) {
+      state.tempEventDate = dateKey || state.selectedDate || '2026-12-04';
+      state.tempEventType = 'hospital';
+      state.tempEventAmPm = '오전';
+      state.tempEventHour = '10시';
+      state.tempEventPlace = '';
+      state.tempEventRemind = '2시간 전';
+      renderAddEventModal();
+    }
+
+    function renderAddEventModal() {
+      const typeCards = Object.values(EVENT_TYPES).map(et => {
+        const active = state.tempEventType === et.id;
+        return `
+          <button type="button" onclick="state.tempEventType='${et.id}'; renderAddEventModal();"
+            class="flex flex-col items-center justify-center py-2.5 px-1 rounded-[14px] border transition-all"
+            style="${active ? `background:${et.tint}; border-color:${et.color}; color:${et.color};` : 'background:#F2F4F6; border-color:transparent; color:#6B7684;'}">
+            ${et.svg('w-5 h-5')}
+            <span class="text-[11px] font-bold mt-1 whitespace-nowrap">${et.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const hourBtns = TIME_HOURS.map(h => `
+        <button type="button" onclick="state.tempEventHour='${h}'; renderAddEventModal();"
+          class="min-h-[40px] rounded-xl text-[14px] font-bold transition-colors ${
+            state.tempEventHour === h ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'
+          }">${h}</button>
+      `).join('');
+
+      const placeChips = PLACE_PRESETS.map(pl => `
+        <button type="button" onclick="state.tempEventPlace='${pl}'; renderAddEventModal();"
+          class="min-h-[36px] px-3 rounded-xl text-[13px] font-bold transition-colors ${
+            state.tempEventPlace === pl ? 'bg-accent-soft text-accent ring-1 ring-accent' : 'bg-canvas text-ink-secondary'
+          }">${pl}</button>
+      `).join('');
+
+      const remindBtns = REMIND_OPTIONS.map(opt => `
+        <button type="button" onclick="state.tempEventRemind='${opt}'; renderAddEventModal();"
+          class="min-h-[40px] px-2 rounded-xl text-[12px] font-bold transition-colors ${
+            state.tempEventRemind === opt ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'
+          }">${opt}</button>
+      `).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[12px] font-bold text-accent">${formatDateKorean(state.tempEventDate)}</p>
+            <h3 class="text-[20px] font-bold text-ink">병원 · 일정 추가</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <p class="text-[13px] font-bold text-ink-secondary mb-2">1. 어떤 일정인가요?</p>
+            <div class="grid grid-cols-5 gap-1.5">${typeCards}</div>
+          </div>
+
+          <div>
+            <p class="text-[13px] font-bold text-ink-secondary mb-2">2. 시간 선택</p>
+            <div class="grid grid-cols-2 gap-2 mb-2">
+              <button type="button" onclick="state.tempEventAmPm='오전'; renderAddEventModal();"
+                class="min-h-[40px] rounded-xl text-[14px] font-bold ${state.tempEventAmPm === '오전' ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'}">오전</button>
+              <button type="button" onclick="state.tempEventAmPm='오후'; renderAddEventModal();"
+                class="min-h-[40px] rounded-xl text-[14px] font-bold ${state.tempEventAmPm === '오후' ? 'bg-ink text-white' : 'bg-canvas text-ink-secondary'}">오후</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">${hourBtns}</div>
+          </div>
+
+          <div>
+            <p class="text-[13px] font-bold text-ink-secondary mb-2">3. 병원 · 장소</p>
+            <div class="flex flex-wrap gap-1.5 mb-2">${placeChips}</div>
+            <input type="text" value="${state.tempEventPlace}" oninput="state.tempEventPlace = this.value"
+              placeholder="병원 또는 장소 이름 직접 입력"
+              class="w-full min-h-[48px] px-4 rounded-[14px] bg-canvas text-[15px] font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent"/>
+          </div>
+
+          <div>
+            <p class="text-[13px] font-bold text-ink-secondary mb-2">4. 알림 시점</p>
+            <div class="grid grid-cols-3 gap-1.5">${remindBtns}</div>
+          </div>
+
+          <button type="button" onclick="confirmAddEvent()"
+            class="w-full min-h-[52px] rounded-[16px] bg-accent hover:bg-accent-dark text-white text-[16px] font-bold transition-colors">
+            달력에 저장하기
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmAddEvent() {
+      const place = state.tempEventPlace.trim() || EVENT_TYPES[state.tempEventType].label;
+      state.events.push({
+        id: 'ev-' + Date.now(),
+        dateKey: state.tempEventDate,
+        type: state.tempEventType,
+        ampm: state.tempEventAmPm,
+        hour: state.tempEventHour,
+        place,
+        remind: state.tempEventRemind
+      });
+      state.selectedDate = state.tempEventDate;
+      closeModal();
+      renderParent();
+      showToast(`${formatDateKorean(state.tempEventDate)} ${place} 일정을 저장했어요`);
+    }
+
+    function deleteEvent(evId) {
+      state.events = state.events.filter(e => e.id !== evId);
+      renderParent();
+      showToast('일정을 삭제했습니다');
+    }
+
+    function toggleParentPhotoLike(photoId, event) {
+      if (event) event.stopPropagation();
+      const p = state.photos.find(x => x.id === photoId);
+      if (!p) return;
+      p.likedByParent = !p.likedByParent;
+      p.likes = Math.max(0, p.likes + (p.likedByParent ? 1 : -1));
+      state.lastPoppedPhotoId = p.likedByParent ? photoId : null;
+      renderParent();
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden')) openPhotoDetailModal(photoId);
+    }
+
+    function toggleParentPhotoWarm(photoId, event) {
+      if (event) event.stopPropagation();
+      const p = state.photos.find(x => x.id === photoId);
+      if (!p) return;
+      p.warmedByParent = !p.warmedByParent;
+      p.warmCount = Math.max(0, p.warmCount + (p.warmedByParent ? 1 : -1));
+      renderParent();
+      if (!document.getElementById('modal-backdrop').classList.contains('hidden')) openPhotoDetailModal(photoId);
+    }
+
+    function deletePhoto(photoId) {
+      state.photos = state.photos.filter(x => x.id !== photoId);
+      closeModal();
+      renderParent();
+      showToast('사진을 갤러리에서 삭제했습니다');
+    }
+
+    function openPhotoDetailModal(photoId) {
+      const p = state.photos.find(x => x.id === photoId);
+      if (!p) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[13px] font-semibold text-ink-muted tabular-nums">${p.dateLabel} · ${p.timeLabel}</p>
+            <h3 class="text-[19px] font-bold text-ink mt-0.5">사진 기록</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+        <div class="w-full aspect-[4/3] rounded-[20px] overflow-hidden bg-canvas border border-line mb-4">
+          <img src="${p.dataUrl}" alt="${p.caption}" class="w-full h-full object-cover"/>
+        </div>
+        <p class="text-[17px] font-semibold text-ink leading-relaxed break-keep mb-4">${p.caption}</p>
+        ${p.likedByFamily ? `
+          <div class="inline-flex items-center gap-1.5 bg-coral-soft text-coral text-[13px] font-bold px-3 py-1.5 rounded-xl mb-4">
+            ${ICONS.heart('w-3.5 h-3.5', true)}
+            <span>가족이 좋아요를 눌렀어요</span>
+          </div>
+        ` : ''}
+        <div class="pt-3 border-t border-divider flex items-center gap-2">
+          <button type="button" onclick="toggleParentPhotoLike('${p.id}', event)"
+            class="flex-1 min-h-[48px] rounded-[14px] font-bold text-[15px] flex items-center justify-center gap-1.5 ${
+              p.likedByParent ? 'bg-coral-soft text-coral' : 'bg-canvas text-ink-secondary'
+            }">
+            <span class="${state.lastPoppedPhotoId === p.id ? 'heart-pop' : ''}">${ICONS.heart('w-5 h-5', p.likedByParent)}</span>
+            <span class="tabular-nums">좋아요 ${p.likes}</span>
+          </button>
+          <button type="button" onclick="toggleParentPhotoWarm('${p.id}', event)"
+            class="flex-1 min-h-[48px] rounded-[14px] font-bold text-[15px] flex items-center justify-center gap-1.5 ${
+              p.warmedByParent ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-secondary'
+            }">
+            ${ICONS.sparkles('w-4 h-4')}
+            <span class="tabular-nums">따뜻해요 ${p.warmCount}</span>
+          </button>
+          <button type="button" onclick="deletePhoto('${p.id}')" aria-label="사진 삭제"
+            class="min-h-[48px] px-3.5 rounded-[14px] bg-canvas hover:bg-coral-soft text-ink-secondary hover:text-coral">
+            ${ICONS.trash('w-5 h-5')}
+          </button>
+        </div>
+      `);
+    }
+
+    function renderCalendarTab() {
+      const subToggle = `
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[14px] font-semibold text-ink-secondary">2026년 12월</p>
+            <h1 class="text-[24px] font-bold text-ink tracking-tight mt-0.5">나의 기록</h1>
+          </div>
+          ${state.recordSubTab === 'gallery' ? `
+            <button type="button" onclick="openPhotoCaptureSheet('r4')"
+              class="min-h-[40px] px-3.5 rounded-xl bg-[#D97706] text-white text-[13px] font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform">
+              ${ICONS.plus('w-4 h-4')}
+              <span>사진 찍기</span>
+            </button>
+          ` : `
+            <button type="button" onclick="openAddEventModal(state.selectedDate)"
+              class="min-h-[40px] px-3.5 rounded-xl bg-ink text-white text-[13px] font-bold inline-flex items-center gap-1.5 active:scale-95 transition-transform">
+              ${ICONS.plus('w-4 h-4')}
+              <span>병원·일정 추가</span>
+            </button>
+          `}
+        </div>
+        <div class="bg-surface p-1 rounded-[16px] grid grid-cols-2 gap-1 border border-line/70">
+          <button type="button" onclick="switchRecordSubTab('calendar')"
+            class="min-h-[42px] rounded-[12px] text-[14px] font-bold transition-all ${
+              state.recordSubTab === 'calendar' ? 'bg-ink text-white' : 'text-ink-secondary'
+            }">건강 달력</button>
+          <button type="button" onclick="switchRecordSubTab('gallery')"
+            class="min-h-[42px] rounded-[12px] text-[14px] font-bold transition-all tabular-nums ${
+              state.recordSubTab === 'gallery' ? 'bg-ink text-white' : 'text-ink-secondary'
+            }">사진 갤러리 (${state.photos.length})</button>
+        </div>
+      `;
+
+      if (state.recordSubTab === 'gallery') {
+        const cardsHTML = state.photos.length ? state.photos.map(p => `
+          <article onclick="openPhotoDetailModal('${p.id}')" class="bg-surface rounded-[22px] overflow-hidden border border-line/70 cursor-pointer">
+            <div class="w-full aspect-[4/3] bg-canvas overflow-hidden">
+              <img src="${p.dataUrl}" alt="${p.caption}" class="w-full h-full object-cover"/>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[13px] font-semibold text-ink-muted tabular-nums">${p.dateLabel} · ${p.timeLabel}</span>
+                ${p.likedByFamily ? `
+                  <span class="inline-flex items-center gap-1 bg-coral-soft text-coral text-[12px] font-bold px-2.5 py-1 rounded-lg">
+                    ${ICONS.heart('w-3 h-3', true)}
+                    <span>가족이 좋아요</span>
+                  </span>
+                ` : ''}
+              </div>
+              <p class="text-[16px] font-semibold text-ink leading-snug break-keep">${p.caption}</p>
+              <div class="pt-2 border-t border-divider flex items-center gap-2">
+                <button type="button" onclick="toggleParentPhotoLike('${p.id}', event)"
+                  class="min-h-[42px] px-3.5 rounded-xl text-[14px] font-bold inline-flex items-center gap-1.5 ${
+                    p.likedByParent ? 'bg-coral-soft text-coral' : 'bg-canvas text-ink-secondary'
+                  }">
+                  <span class="${state.lastPoppedPhotoId === p.id ? 'heart-pop' : ''}">${ICONS.heart('w-4 h-4', p.likedByParent)}</span>
+                  <span class="tabular-nums">좋아요 ${p.likes}</span>
+                </button>
+                <button type="button" onclick="toggleParentPhotoWarm('${p.id}', event)"
+                  class="min-h-[42px] px-3.5 rounded-xl text-[14px] font-bold inline-flex items-center gap-1.5 ${
+                    p.warmedByParent ? 'bg-accent-soft text-accent' : 'bg-canvas text-ink-secondary'
+                  }">
+                  ${ICONS.sparkles('w-4 h-4')}
+                  <span class="tabular-nums">따뜻해요 ${p.warmCount}</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `).join('') : `<div class="bg-surface rounded-[22px] p-8 text-center border border-line/70"><p class="text-[16px] font-bold text-ink">아직 저장된 사진이 없어요</p></div>`;
+
+        return `<div class="px-5 pt-5 pb-8 space-y-4">${subToggle}<div class="space-y-4">${cardsHTML}</div></div>`;
+      }
+
+      const prog = getProgress();
+      const streak = prog.allDone ? 19 : 18;
+      const rate = prog.allDone ? 89 : 86;
+      const cells = [
+        { key: '2026-11-29', day: '29', muted: true, status: state.calendarLogs['2026-11-29'].status },
+        { key: '2026-11-30', day: '30', muted: true, status: state.calendarLogs['2026-11-30'].status },
+        { key: '2026-12-01', day: '1', isToday: true, status: state.calendarLogs['2026-12-01'].status }
+      ];
+      for (let d = 2; d <= 19; d++) {
+        cells.push({ key: `2026-12-${String(d).padStart(2, '0')}`, day: String(d), status: 'none' });
+      }
+
+      const gridHTML = cells.map(c => {
+        const selected = state.selectedDate === c.key;
+        const dayEvents = state.events.filter(e => e.dateKey === c.key);
+        const firstEv = dayEvents[0];
+        const evMeta = firstEv ? (EVENT_TYPES[firstEv.type] || EVENT_TYPES.hospital) : null;
+
+        let badge = `<span class="w-7 h-7 rounded-full bg-canvas inline-block"></span>`;
+        if (evMeta) {
+          badge = `<span class="w-7 h-7 rounded-full flex items-center justify-center" style="background:${evMeta.tint}; color:${evMeta.color};">${evMeta.svg('w-4 h-4')}</span>`;
+        } else if (c.status === 'full') {
+          badge = `<span class="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center">${ICONS.check('w-3.5 h-3.5')}</span>`;
+        } else if (c.status === 'partial') {
+          badge = `<span class="w-7 h-7 rounded-full border-2 border-accent bg-accent-soft inline-block"></span>`;
+        }
+
+        return `
+          <button type="button" onclick="selectCalendarDay('${c.key}')"
+            class="flex flex-col items-center justify-center py-2 rounded-2xl transition-colors ${selected ? 'bg-canvas ring-1 ring-ink' : ''}">
+            <span class="text-[13px] font-semibold tabular-nums mb-1.5 ${c.isToday ? 'text-accent font-bold' : (c.muted ? 'text-ink-muted' : 'text-ink')}">${c.day}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+
+      const log = state.calendarLogs[state.selectedDate] || { meds: [], routines: [], voiceText: '' };
+      const selectedEvents = state.events.filter(e => e.dateKey === state.selectedDate);
+      const label = state.selectedDate === '2026-12-01' ? '12월 1일 (오늘)' : formatDateKorean(state.selectedDate);
+
+      return `
+        <div class="px-5 pt-5 pb-8 space-y-5">
+          ${subToggle}
+          <div class="bg-surface rounded-[22px] p-5 grid grid-cols-2 divide-x divide-divider border border-line/60">
+            <div class="pr-4">
+              <p class="text-[13px] font-semibold text-ink-secondary">연속 달성</p>
+              <p class="text-[25px] font-bold text-ink tabular-nums mt-1">${streak}일</p>
+            </div>
+            <div class="pl-5">
+              <p class="text-[13px] font-semibold text-ink-secondary">이번 달 달성률</p>
+              <p class="text-[25px] font-bold text-accent tabular-nums mt-1">${rate}%</p>
+            </div>
+          </div>
+
+          <div class="bg-surface rounded-[22px] p-5 border border-line/60">
+            <div class="grid grid-cols-7 text-center text-[12px] font-semibold text-ink-muted mb-2">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="grid grid-cols-7 gap-1">${gridHTML}</div>
+          </div>
+
+          <div class="bg-surface rounded-[22px] p-5 space-y-4 border border-line/60">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[18px] font-bold text-ink">${label}</h2>
+              <button type="button" onclick="openAddEventModal('${state.selectedDate}')"
+                class="text-[13px] font-bold text-accent hover:underline">+ 이 날 일정 추가</button>
+            </div>
+
+            ${selectedEvents.length ? `
+              <div class="space-y-2">
+                ${selectedEvents.map(ev => {
+                  const em = EVENT_TYPES[ev.type] || EVENT_TYPES.hospital;
+                  return `
+                    <div class="rounded-[16px] p-3.5 border flex items-center justify-between gap-2" style="background:${em.tint}; border-color:${em.border};">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-surface flex items-center justify-center shrink-0" style="color:${em.color};">${em.svg('w-5 h-5')}</div>
+                        <div class="min-w-0">
+                          <p class="text-[15px] font-bold text-ink truncate">${ev.place}</p>
+                          <p class="text-[12px] font-semibold mt-0.5" style="color:${em.color};">${ev.ampm} ${ev.hour} · 알림: ${ev.remind}</p>
+                        </div>
+                      </div>
+                      <button type="button" onclick="deleteEvent('${ev.id}')" class="p-2 text-ink-muted hover:text-coral" aria-label="일정 삭제">${ICONS.trash('w-4 h-4')}</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            <div>
+              <p class="text-[13px] font-bold text-ink-secondary mb-2">복약 기록</p>
+              ${log.meds.length ? `<div class="flex flex-wrap gap-2">${log.meds.map(m => `<span class="bg-accent-soft text-accent text-[13px] font-bold px-3 py-1.5 rounded-xl tabular-nums">${m}</span>`).join('')}</div>` : `<p class="text-[14px] text-ink-muted">기록된 복약 내역이 없습니다.</p>`}
+            </div>
+            <div class="pt-3 border-t border-divider">
+              <p class="text-[13px] font-bold text-ink-secondary mb-2">완료한 루틴</p>
+              ${log.routines.length ? `<div class="flex flex-wrap gap-2">${log.routines.map(t => `<span class="bg-canvas text-ink-secondary text-[13px] font-semibold px-3 py-1.5 rounded-xl">${t}</span>`).join('')}</div>` : `<p class="text-[14px] text-ink-muted">완료한 루틴이 없습니다.</p>`}
+            </div>
+            ${log.voiceText ? `<div class="pt-3 border-t border-divider"><p class="text-[13px] font-bold text-ink-secondary mb-1.5">음성 감사 일기</p><p class="text-[15px] font-medium text-ink leading-relaxed">"${log.voiceText}"</p></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCalendarDay(key) {
+      state.selectedDate = key;
+      renderParent();
+    }
+
+    // =========================================================================
+    // 13. TAB 3: 내 정원 (AUTO-ARRANGE, TAP-TO-MOVE, ALBUM, RARE FLOWER)
+    // =========================================================================
+    function renderGardenCanvasHTML({ interactive = false } = {}) {
+      const itemsHTML = state.placedItems.map(item => {
+        const isFlower = item.kind === 'flower';
+        const svgContent = isFlower
+          ? getFlowerStageSVG(item.key, item.stage)
+          : GARDEN_PROPS[item.key].svg;
+
+        const isSelected = interactive && state.selectedPlacedId === item.id;
+        const isNew = state.lastPlantedId === item.id;
+        const stageScaleBoost = isFlower ? (item.stage === 1 ? 0.82 : item.stage === 2 ? 0.94 : 1.08) : 1.0;
+        const sizePx = Math.round(74 * item.scale * stageScaleBoost);
+        const flipTransform = item.flip ? 'scaleX(-1)' : 'scaleX(1)';
+        const breezeClass = isFlower && item.stage === 3 ? 'flower-breeze' : '';
+
+        return `
+          <div
+            data-item-id="${item.id}"
+            style="left:${item.x}%; top:${item.y}%; width:${sizePx}px; height:${sizePx}px; transform: translate(-50%, -50%); touch-action: none;"
+            class="absolute select-none garden-item-smooth ${interactive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'} ${isNew ? 'sticker-pop' : ''}">
+            <div class="w-full h-full rounded-2xl p-1 transition-shadow ${isSelected ? 'ring-2 ring-dashed ring-accent bg-white/45' : ''}">
+              <div class="w-full h-full ${breezeClass}" style="transform: ${flipTransform};">
+                ${svgContent}
+              </div>
+            </div>
+            ${interactive && isFlower && item.stage < 3 ? `
+              <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-surface/90 text-[10px] font-bold text-[#0284C7] px-1.5 py-0.5 rounded-full shadow-sm whitespace-nowrap pointer-events-none">
+                ${item.stage === 1 ? '새싹' : '봉오리'}
+              </span>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const butterfliesHTML = state.butterflies.map(b => `
+        <button type="button" ${interactive ? `onclick="tapButterfly('${b.id}', event)"` : ''}
+          style="left:${b.x}%; top:${b.y}%; transform:translate(-50%,-50%);"
+          class="absolute z-20 p-2 butterfly-flutter ${interactive ? 'cursor-pointer active:scale-125' : 'pointer-events-none'}" aria-label="나비 터치">
+          <svg class="w-8 h-8 drop-shadow-sm" style="color:${b.color};" viewBox="0 0 32 32" fill="currentColor">
+            <path d="M16 15c-2.5-5-8.5-7.5-11-4s.5 8 5.5 8c-3 1.5-4.5 5.5-2 7.5s6.5-1 7.5-5.5c1 4.5 5 7.5 7.5 5.5s1-6-2-7.5c5 0 8-4.5 5.5-8s-8.5-1-11 4z" opacity="0.9"/>
+            <rect x="15.2" y="10" width="1.6" height="12" rx="0.8" fill="#191F28"/>
+          </svg>
+        </button>
+      `).join('');
+
+      const effectsHTML = state.gardenEffects.map(ef => {
+        if (ef.type === 'water') {
+          return `
+            <div class="water-splash flex gap-1 text-[#0284C7]" style="left:${ef.x}%; top:${ef.y}%;">
+              ${ICONS.droplet('w-4 h-4')}${ICONS.droplet('w-5 h-5')}${ICONS.droplet('w-4 h-4')}
+            </div>
+          `;
+        }
+        return `
+          <div class="float-xp bg-ink/85 text-white text-[12px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap shadow-sm"
+            style="left:${ef.x}%; top:${ef.y}%;">
+            ${ef.text}
+          </div>
+        `;
+      }).join('');
+
+      let guidePill = '';
+      if (interactive && state.selectedTrayItem) {
+        guidePill = `<div class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-ink/85 text-white text-[13px] font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap pointer-events-none">화단에서 놓을 자리를 눌러주세요</div>`;
+      } else if (interactive && state.selectedPlacedId && state.moveMode) {
+        guidePill = `<div class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-accent text-white text-[13px] font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap pointer-events-none">옮길 빈 땅을 한 번 터치해 주세요</div>`;
+      }
+
+      return `
+        <div id="${interactive ? 'garden-canvas' : 'family-garden-canvas'}"
+          class="relative w-full h-[286px] rounded-[24px] overflow-hidden border border-line/80 select-none">
+          ${getGardenLandscapeSVG(state.gardenTheme)}
+          ${guidePill}
+          ${itemsHTML}
+          ${butterfliesHTML}
+          ${effectsHTML}
+        </div>
+      `;
+    }
+
+    function renderGardenTab() {
+      const lvInfo = getGardenLevelInfo(state.gardenXP);
+      const selectedItem = state.placedItems.find(i => i.id === state.selectedPlacedId);
+
+      const editBarHTML = selectedItem ? `
+        <div class="bg-surface rounded-[20px] p-3.5 border border-accent/40 space-y-2.5 animate-slide-up">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[14px] font-bold text-ink">
+              ${selectedItem.kind === 'flower'
+                ? `${BOTANICALS[selectedItem.key].name} (${selectedItem.stage === 1 ? '1단계 새싹' : selectedItem.stage === 2 ? '2단계 봉오리' : '3단계 만개'})`
+                : GARDEN_PROPS[selectedItem.key].name}
+            </span>
+            <span class="text-[12px] font-semibold text-accent">${state.moveMode ? '빈 땅 터치로 이동 중' : '터치 또는 드래그 이동'}</span>
+          </div>
+
+          ${selectedItem.kind === 'flower' && selectedItem.stage < 3 ? `
+            <button type="button" onclick="waterSelectedFlower()"
+              class="w-full min-h-[46px] rounded-[14px] bg-[#0284C7] hover:bg-[#0369A1] text-white text-[15px] font-bold flex items-center justify-center gap-1.5 transition-colors">
+              ${ICONS.droplet('w-4 h-4')}
+              <span>물 주기 (-1 물방울 · +25 XP)</span>
+            </button>
+          ` : ''}
+
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="toggleMoveMode()"
+              class="min-h-[42px] rounded-xl text-[12px] font-bold flex items-center justify-center gap-1 ${state.moveMode ? 'bg-accent text-white' : 'bg-canvas text-ink'}">
+              ${ICONS.move('w-3.5 h-3.5')}<span>이동</span>
+            </button>
+            <button type="button" onclick="editSelectedItem('smaller')" class="min-h-[42px] rounded-xl bg-canvas hover:bg-line text-ink text-[13px] font-bold">작게</button>
+            <button type="button" onclick="editSelectedItem('larger')" class="min-h-[42px] rounded-xl bg-canvas hover:bg-line text-ink text-[13px] font-bold">크게</button>
+            <button type="button" onclick="editSelectedItem('flip')" class="min-h-[42px] rounded-xl bg-canvas hover:bg-line text-ink text-[13px] font-bold">반전</button>
+            <button type="button" onclick="editSelectedItem('delete')" class="min-h-[42px] rounded-xl bg-coral-soft text-coral text-[13px] font-bold">빼기</button>
+          </div>
+        </div>
+      ` : '';
+
+      const visibleFlowerKeys = Object.keys(BOTANICALS).filter(k => k !== 'goldenCamellia' || state.rareUnlocked);
+      let trayCardsHTML = '';
+      if (state.gardenTrayTab === 'flowers') {
+        trayCardsHTML = visibleFlowerKeys.map(key => {
+          const bot = BOTANICALS[key];
+          const count = state.inventoryCounts[key] || 0;
+          const active = state.selectedTrayItem && state.selectedTrayItem.kind === 'flower' && state.selectedTrayItem.key === key;
+          return `
+            <button type="button" onclick="selectTrayFlower('${key}')"
+              class="relative shrink-0 flex flex-col items-center justify-center w-[86px] py-2.5 px-2 rounded-[18px] border transition-all ${
+                active ? 'bg-accent-soft border-accent ring-1 ring-accent' : (bot.rare ? 'bg-[#FFFBEB] border-[#FDE68A]' : 'bg-canvas/80 border-transparent hover:border-line')
+              }">
+              <span class="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums ${
+                count > 0 ? 'bg-ink text-white' : 'bg-[#FFFBEB] text-[#D97706]'
+              }">${count > 0 ? count : `${bot.priceSun}`}</span>
+              <div class="w-11 h-11 mb-1">${bot.fullSvg}</div>
+              <span class="text-[12px] font-bold ${bot.rare ? 'text-[#B45309]' : 'text-ink'}">${bot.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        trayCardsHTML = PROP_KEYS.map(key => {
+          const prop = GARDEN_PROPS[key];
+          const active = state.selectedTrayItem && state.selectedTrayItem.kind === 'prop' && state.selectedTrayItem.key === key;
+          return `
+            <button type="button" onclick="selectTrayProp('${key}')"
+              class="relative shrink-0 flex flex-col items-center justify-center w-[86px] py-2.5 px-2 rounded-[18px] border transition-all ${
+                active ? 'bg-[#FFFBEB] border-[#D97706] ring-1 ring-[#D97706]' : 'bg-canvas/80 border-transparent hover:border-line'
+              }">
+              <span class="absolute top-1.5 right-1.5 px-1.5 h-5 rounded-full bg-[#FFFBEB] text-[#D97706] text-[10px] font-bold flex items-center justify-center tabular-nums">${prop.costSun}</span>
+              <div class="w-11 h-11 mb-1">${prop.svg}</div>
+              <span class="text-[12px] font-bold text-ink">${prop.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      return `
+        <div class="px-5 pt-4 pb-8 space-y-4">
+          <section class="bg-surface rounded-[22px] p-4 border border-line/70 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="bg-accent-soft text-accent text-[12px] font-bold px-2.5 py-0.5 rounded-lg tabular-nums">Lv.${lvInfo.level}</span>
+                  <h1 class="text-[18px] font-bold text-ink">${lvInfo.title}</h1>
+                </div>
+                <p class="text-[12px] font-semibold text-ink-muted mt-1 tabular-nums">경험치 ${state.gardenXP} / ${lvInfo.nextXP} XP</p>
+              </div>
+              <button type="button" onclick="addDemoDrops()"
+                class="min-h-[36px] px-3 rounded-xl bg-[#E0F2FE] text-[#0284C7] text-[12px] font-bold inline-flex items-center gap-1 active:scale-95 transition-transform">
+                ${ICONS.droplet('w-3.5 h-3.5')}
+                <span>체험용 +3</span>
+              </button>
+            </div>
+
+            <div class="w-full h-2 bg-canvas rounded-full overflow-hidden">
+              <div class="h-full bg-accent rounded-full transition-all duration-500" style="width:${lvInfo.progress}%"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <div class="bg-[#E0F2FE]/70 rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="text-[13px] font-bold text-[#0284C7] inline-flex items-center gap-1.5">
+                  <span class="anim-water">${ICONS.droplet('w-4 h-4')}</span> 물방울
+                </span>
+                <span class="text-[16px] font-bold text-ink tabular-nums">${state.waterDrops}</span>
+              </div>
+              <div class="bg-[#FFFBEB] rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="text-[13px] font-bold text-[#D97706] inline-flex items-center gap-1.5">
+                  <span class="anim-custom">${ICONS.sun('w-4 h-4')}</span> 햇살
+                </span>
+                <span class="text-[16px] font-bold text-ink tabular-nums">${state.sunshine}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 70s-Friendly Helper Bar: Auto-Arrange + Monthly Album + Rare Flower Unlock -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="autoArrangeGarden()"
+              class="min-h-[42px] px-2 rounded-xl bg-surface border border-line text-ink text-[12px] font-bold inline-flex items-center justify-center gap-1 active:scale-95 transition-transform">
+              ${ICONS.wand('w-3.5 h-3.5')}
+              <span>자동 배치</span>
+            </button>
+            <button type="button" onclick="openGardenAlbumModal()"
+              class="min-h-[42px] px-2 rounded-xl bg-surface border border-line text-ink text-[12px] font-bold inline-flex items-center justify-center gap-1 active:scale-95 transition-transform">
+              ${ICONS.album('w-3.5 h-3.5')}
+              <span>정원 앨범</span>
+            </button>
+            <button type="button" onclick="unlockRareFlowerDemo()"
+              class="min-h-[42px] px-2 rounded-xl text-[12px] font-bold inline-flex items-center justify-center gap-1 active:scale-95 transition-transform ${
+                state.rareUnlocked ? 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]' : 'bg-ink text-white'
+              }">
+              ${ICONS.sparkles('w-3.5 h-3.5')}
+              <span>${state.rareUnlocked ? '황금동백 해금됨' : '7일 연속 체험'}</span>
+            </button>
+          </div>
+
+          <!-- Theme Selector -->
+          <div class="grid grid-cols-3 gap-1.5 bg-surface p-1 rounded-[16px] border border-line/70">
+            ${Object.values(GARDEN_THEMES).map(th => `
+              <button type="button" onclick="setGardenTheme('${th.id}')"
+                class="min-h-[38px] rounded-[12px] text-[13px] font-bold transition-all ${
+                  state.gardenTheme === th.id ? 'bg-ink text-white' : 'text-ink-secondary hover:text-ink'
+                }">${th.label}</button>
+            `).join('')}
+          </div>
+
+          ${renderGardenCanvasHTML({ interactive: true })}
+
+          ${editBarHTML}
+
+          <section class="bg-surface rounded-[22px] p-4 space-y-3 border border-line/60">
+            <div class="grid grid-cols-2 gap-1 bg-canvas p-1 rounded-[14px]">
+              <button type="button" onclick="switchGardenTrayTab('flowers')"
+                class="min-h-[38px] rounded-[10px] text-[13px] font-bold transition-all ${
+                  state.gardenTrayTab === 'flowers' ? 'bg-surface text-ink shadow-sm' : 'text-ink-secondary'
+                }">꽃 심기</button>
+              <button type="button" onclick="switchGardenTrayTab('props')"
+                class="min-h-[38px] rounded-[10px] text-[13px] font-bold transition-all ${
+                  state.gardenTrayTab === 'props' ? 'bg-surface text-ink shadow-sm' : 'text-ink-secondary'
+                }">정원 소품</button>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${trayCardsHTML}</div>
+            <p class="text-[12px] text-ink-muted">꽃을 눌러 물을 주거나 [이동]을 누른 뒤 빈 땅을 터치해 편하게 옮겨보세요.</p>
+          </section>
+        </div>
+      `;
+    }
+
+    function autoArrangeGarden() {
+      const slots = [
+        { x: 22, y: 66 }, { x: 42, y: 58 }, { x: 62, y: 60 },
+        { x: 80, y: 66 }, { x: 32, y: 78 }, { x: 54, y: 76 },
+        { x: 74, y: 78 }, { x: 20, y: 52 }, { x: 82, y: 52 }
+      ];
+      state.placedItems.forEach((item, idx) => {
+        const slot = slots[idx % slots.length];
+        item.x = slot.x;
+        item.y = slot.y;
+      });
+      state.moveMode = false;
+      renderParent();
+      showToast('화단의 꽃과 소품을 예쁘게 자동 배치했어요!');
+    }
+
+    function openGardenAlbumModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[12px] font-bold text-accent">월간 정원 시즌제</p>
+            <h3 class="text-[20px] font-bold text-ink">내 정원 앨범</h3>
+          </div>
+          <button type="button" onclick="closeModal()" class="p-2 -mr-2 text-ink-muted hover:text-ink">${ICONS.close()}</button>
+        </div>
+        <p class="text-[13px] text-ink-secondary mb-4">매달 1일 새로운 계절 화단이 열리며, 지난달 완성한 정원은 앨범에 영구 보관됩니다.</p>
+        <div class="space-y-3">
+          ${state.gardenAlbum.map(alb => `
+            <div class="rounded-[20px] overflow-hidden border border-line bg-canvas">
+              <div class="relative h-28 overflow-hidden">
+                ${getGardenLandscapeSVG(alb.theme)}
+                <span class="absolute top-2.5 left-2.5 bg-ink/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${alb.month}</span>
+                <span class="absolute top-2.5 right-2.5 bg-surface/90 text-accent text-[11px] font-bold px-2.5 py-1 rounded-full">${alb.badge}</span>
+              </div>
+              <div class="p-3.5 bg-surface flex items-center justify-between">
+                <div>
+                  <p class="text-[16px] font-bold text-ink">${alb.title}</p>
+                  <p class="text-[12px] text-ink-secondary mt-0.5">만개한 꽃 ${alb.flowers}송이 · 월 달성률 ${alb.rate}</p>
+                </div>
+                <span class="text-[12px] font-bold text-ink-muted">보관됨</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function unlockRareFlowerDemo() {
+      if (state.rareUnlocked) {
+        state.gardenTrayTab = 'flowers';
+        renderParent();
+        showToast('황금 동백이 이미 해금되어 트레이에 있어요!');
+        return;
+      }
+      state.rareUnlocked = true;
+      state.inventoryCounts.goldenCamellia = 1;
+      state.gardenTrayTab = 'flowers';
+      renderParent();
+      openModal(`
+        <div class="text-center py-2">
+          <div class="w-24 h-24 mx-auto mb-3">${BOTANICALS.goldenCamellia.fullSvg}</div>
+          <span class="inline-block bg-[#FFFBEB] text-[#B45309] text-[12px] font-bold px-3 py-1 rounded-full">7일 연속 달성 보상</span>
+          <h3 class="text-[22px] font-bold text-ink mt-2">희귀 꽃 '황금 동백' 해금!</h3>
+          <p class="text-[14px] text-ink-secondary mt-1.5 leading-relaxed">
+            꾸준한 복약과 루틴 덕분에 반짝이는 황금 동백 씨앗을 얻으셨어요.<br/>아래 꽃 심기 트레이에서 바로 심어보세요!
+          </p>
+          <button type="button" onclick="closeModal()" class="mt-5 w-full min-h-[50px] rounded-[16px] bg-ink text-white text-[15px] font-bold">
+            화단에 심으러 가기
+          </button>
+        </div>
+      `);
+    }
+
+    function toggleMoveMode() {
+      state.moveMode = !state.moveMode;
+      renderParent();
+      if (state.moveMode) showToast('화단에서 옮길 빈 땅을 한 번 터치하세요');
+    }
+
+    function setGardenTheme(themeId) {
+      state.gardenTheme = themeId;
+      renderParent();
+    }
+
+    function switchGardenTrayTab(tab) {
+      state.gardenTrayTab = tab;
+      state.selectedTrayItem = null;
+      renderParent();
+    }
+
+    function addDemoDrops() {
+      state.waterDrops += 3;
+      state.sunshine += 15;
+      renderParent();
+      showToast('체험용 물방울 +3, 햇살 +15를 받았습니다');
+    }
+
+    function spawnGardenEffect(type, x, y, text = '') {
+      const id = 'ef-' + Date.now() + Math.random();
+      state.gardenEffects.push({ id, type, x, y, text });
+      setTimeout(() => {
+        state.gardenEffects = state.gardenEffects.filter(e => e.id !== id);
+        if (state.viewMode === 'parent' && state.activeTab === 'garden') renderParent();
+      }, 1100);
+    }
+
+    function tapButterfly(id, event) {
+      if (event) event.stopPropagation();
+      const b = state.butterflies.find(x => x.id === id);
+      if (!b) return;
+      state.sunshine += 5;
+      spawnGardenEffect('xp', b.x, b.y, '+5 햇살');
+      b.x = Math.round(18 + Math.random() * 64);
+      b.y = Math.round(18 + Math.random() * 28);
+      renderParent();
+      showToast('나비와 인사해서 햇살 +5를 얻었어요!');
+    }
+
+    function selectTrayFlower(key) {
+      const count = state.inventoryCounts[key] || 0;
+      const bot = BOTANICALS[key];
+      if (count <= 0) {
+        if (state.sunshine >= bot.priceSun) {
+          state.sunshine -= bot.priceSun;
+          state.inventoryCounts[key] = 1;
+          state.selectedTrayItem = { kind: 'flower', key };
+          state.selectedPlacedId = null;
+          state.moveMode = false;
+          renderParent();
+          showToast(`햇살 ${bot.priceSun}로 ${bot.name} 씨앗을 얻었어요`);
+        } else {
+          showToast(`햇살이 부족해요 (필요: ${bot.priceSun} 햇살)`);
+        }
+        return;
+      }
+      state.selectedPlacedId = null;
+      state.moveMode = false;
+      const isSame = state.selectedTrayItem && state.selectedTrayItem.kind === 'flower' && state.selectedTrayItem.key === key;
+      state.selectedTrayItem = isSame ? null : { kind: 'flower', key };
+      renderParent();
+    }
+
+    function selectTrayProp(key) {
+      const prop = GARDEN_PROPS[key];
+      if (state.sunshine < prop.costSun) {
+        showToast(`햇살이 부족해요 (필요: ${prop.costSun} 햇살)`);
+        return;
+      }
+      state.selectedPlacedId = null;
+      state.moveMode = false;
+      const isSame = state.selectedTrayItem && state.selectedTrayItem.kind === 'prop' && state.selectedTrayItem.key === key;
+      state.selectedTrayItem = isSame ? null : { kind: 'prop', key };
+      renderParent();
+    }
+
+    function waterSelectedFlower() {
+      const item = state.placedItems.find(i => i.id === state.selectedPlacedId);
+      if (!item || item.kind !== 'flower' || item.stage >= 3) return;
+      if (state.waterDrops <= 0) {
+        showToast('물방울이 부족해요! 루틴을 완료하거나 체험용 +3을 눌러보세요');
+        return;
+      }
+      state.waterDrops -= 1;
+      item.stage += 1;
+      spawnGardenEffect('water', item.x, item.y);
+      spawnGardenEffect('xp', item.x, Math.max(12, item.y - 14), item.stage === 3 ? '만개! +25 XP' : '+25 XP');
+      grantGardenRewards(25, 0, 5, true);
+      renderParent();
+    }
+
+    function editSelectedItem(action) {
+      const idx = state.placedItems.findIndex(i => i.id === state.selectedPlacedId);
+      if (idx === -1) return;
+      const item = state.placedItems[idx];
+      if (action === 'smaller') item.scale = Math.max(0.65, +(item.scale - 0.15).toFixed(2));
+      else if (action === 'larger') item.scale = Math.min(1.5, +(item.scale + 0.15).toFixed(2));
+      else if (action === 'flip') item.flip = !item.flip;
+      else if (action === 'delete') {
+        state.placedItems.splice(idx, 1);
+        if (item.kind === 'flower') {
+          state.inventoryCounts[item.key] = (state.inventoryCounts[item.key] || 0) + 1;
+        }
+        state.selectedPlacedId = null;
+        state.moveMode = false;
+        showToast('화단에서 빼서 보관함으로 옮겼습니다');
+      }
+      renderParent();
+    }
+
+    function bindGardenInteractions() {
+      const canvas = document.getElementById('garden-canvas');
+      if (!canvas) return;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const itemEl = e.target.closest('[data-item-id]');
+        if (itemEl) {
+          e.stopPropagation();
+          const id = itemEl.getAttribute('data-item-id');
+          const rect = canvas.getBoundingClientRect();
+          dragState = { id, el: itemEl, rect, startX: e.clientX, startY: e.clientY, moved: false };
+          itemEl.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(22, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
+
+        // 70s-Friendly Tap-to-Move when an item is selected
+        if (state.selectedPlacedId && (state.moveMode || !state.selectedTrayItem)) {
+          const item = state.placedItems.find(i => i.id === state.selectedPlacedId);
+          if (item && state.moveMode) {
+            item.x = +x.toFixed(1);
+            item.y = +y.toFixed(1);
+            state.moveMode = false;
+            renderParent();
+            showToast('터치한 자리로 부드럽게 옮겼습니다');
+            return;
+          }
+        }
+
+        if (state.selectedTrayItem) {
+          const sel = state.selectedTrayItem;
+          if (sel.kind === 'flower') {
+            if ((state.inventoryCounts[sel.key] || 0) <= 0) return;
+            state.inventoryCounts[sel.key]--;
+            if (state.inventoryCounts[sel.key] <= 0) state.selectedTrayItem = null;
+            const newId = 'pi-' + Date.now();
+            state.placedItems.push({ id: newId, kind: 'flower', key: sel.key, stage: 1, x: +x.toFixed(1), y: +y.toFixed(1), scale: 1.0, flip: false });
+            state.lastPlantedId = newId;
+            state.selectedPlacedId = newId;
+            spawnGardenEffect('xp', x, Math.max(14, y - 12), '+10 XP');
+            grantGardenRewards(10, 0, 0, true);
+            renderParent();
+            showToast(`${BOTANICALS[sel.key].name} 새싹을 심었어요! 물을 주어 키워보세요`);
+          } else {
+            const prop = GARDEN_PROPS[sel.key];
+            if (state.sunshine < prop.costSun) {
+              showToast('햇살이 부족해요');
+              return;
+            }
+            state.sunshine -= prop.costSun;
+            state.selectedTrayItem = null;
+            const newId = 'pi-' + Date.now();
+            state.placedItems.push({ id: newId, kind: 'prop', key: sel.key, x: +x.toFixed(1), y: +y.toFixed(1), scale: 1.0, flip: false });
+            state.lastPlantedId = newId;
+            state.selectedPlacedId = newId;
+            spawnGardenEffect('xp', x, Math.max(14, y - 12), '+15 XP');
+            grantGardenRewards(15, 0, 0, true);
+            renderParent();
+            showToast(`${prop.name}을(를) 정원에 놓았습니다`);
+          }
+        } else if (state.selectedPlacedId !== null) {
+          state.selectedPlacedId = null;
+          state.moveMode = false;
+          renderParent();
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        if (Math.abs(e.clientX - dragState.startX) > 4 || Math.abs(e.clientY - dragState.startY) > 4) {
+          dragState.moved = true;
+          dragState.el.classList.remove('garden-item-smooth');
+        }
+        if (dragState.moved) {
+          const x = Math.max(8, Math.min(92, ((e.clientX - dragState.rect.left) / dragState.rect.width) * 100));
+          const y = Math.max(18, Math.min(88, ((e.clientY - dragState.rect.top) / dragState.rect.height) * 100));
+          dragState.el.style.left = `${x}%`;
+          dragState.el.style.top = `${y}%`;
+          const item = state.placedItems.find(i => i.id === dragState.id);
+          if (item) {
+            item.x = +x.toFixed(1);
+            item.y = +y.toFixed(1);
+          }
+        }
+      });
+
+      const endDrag = () => {
+        if (!dragState) return;
+        const id = dragState.id;
+        const wasMoved = dragState.moved;
+        dragState = null;
+        state.lastPlantedId = null;
+        state.selectedTrayItem = null;
+        state.selectedPlacedId = id;
+        renderParent();
+        if (wasMoved) showToast('위치를 옮겼습니다');
+      };
+
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+    }
+
+    // =========================================================================
+    // 14. FAMILY REPORT VIEW (ZERO-TEXT EMOTICON COMMUNICATION)
+    // =========================================================================
+    function renderFamilyReport() {
+      const prog = getProgress();
+      const lvInfo = getGardenLevelInfo(state.gardenXP);
+      const latestPhoto = state.photos[0];
+      const cond = CONDITION_EMOTICONS[state.parentCondition] || CONDITION_EMOTICONS.energetic;
+      const isTired = state.parentCondition === 'tired';
+      const parentRep = state.latestParentReply ? PARENT_REPLY_EMOTICONS[state.latestParentReply.id] : null;
+      const upcomingEv = getUpcomingEvent();
+      const evMeta = upcomingEv ? (EVENT_TYPES[upcomingEv.type] || EVENT_TYPES.hospital) : null;
+
+      const medStatusHTML = state.medications.map((m, idx) => `
+        <div class="py-3.5 ${idx > 0 ? 'border-t border-divider' : ''} flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[12px] font-semibold text-ink-muted">${m.timeSlot}</p>
+            <p class="text-[16px] font-bold text-ink mt-0.5">${m.name}</p>
+          </div>
+          ${m.completed
+            ? `<span class="inline-flex items-center gap-1 bg-accent-soft text-accent text-[13px] font-bold px-3 py-1.5 rounded-xl tabular-nums">${ICONS.check('w-3.5 h-3.5')} ${m.completedTime}</span>`
+            : `<span class="bg-canvas text-ink-muted text-[13px] font-semibold px-3 py-1.5 rounded-xl">복용 전</span>`
+          }
+        </div>
+      `).join('');
+
+      const childStatusPillsHTML = Object.values(CHILD_STATUSES).map(st => {
+        const active = state.childStatus === st.id;
+        return `
+          <button type="button" onclick="setChildStatus('${st.id}')"
+            class="min-h-[46px] px-2 rounded-[14px] border text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95"
+            style="${active ? `background:${st.tint}; border-color:${st.color}; color:${st.color};` : 'background:#F2F4F6; border-color:transparent; color:#6B7684;'}">
+            ${st.svg}
+            <span>${st.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const mainFamilyStickers = ['relieved', 'walk', 'rest', 'love'].map(k => FAMILY_EMOTICONS[k]);
+      const familyStickerGridHTML = mainFamilyStickers.map(st => {
+        const isLatest = state.latestFamilySticker.id === st.id;
+        const recommendRest = isTired && st.id === 'rest';
+        return `
+          <button type="button" onclick="sendFamilyEmoticon('${st.id}')"
+            class="relative flex flex-col items-center justify-center py-4 px-2 rounded-[20px] border-2 transition-all active:scale-95"
+            style="${isLatest || recommendRest ? `background:${st.bg}; border-color:${st.color};` : 'background:#F9FAFB; border-color:transparent;'}">
+            ${recommendRest ? `<span class="absolute top-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${st.color};">추천</span>` : ''}
+            <div>${st.svg}</div>
+            <span class="text-[15px] font-bold text-ink mt-2">${st.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('app-scroll-body').innerHTML = `
+        <div class="px-5 pt-5 pb-10 space-y-5">
+          <div>
+            <p class="text-[14px] font-semibold text-accent">12월 1일 실시간 현황</p>
+            <h1 class="text-[24px] font-bold text-ink tracking-tight mt-0.5">어머니의 건강 리포트</h1>
+          </div>
+
+          <!-- Parent Condition Banner -->
+          <section class="rounded-[22px] p-4 border-2 flex items-center gap-3.5"
+            style="background:${cond.tint}; border-color:${cond.border};">
+            <div class="shrink-0">${cond.svg}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-bold" style="color:${cond.color};">어머니 오늘의 컨디션</span>
+                <span class="text-[12px] font-medium text-ink-muted tabular-nums">${state.parentConditionTime}</span>
+              </div>
+              <p class="text-[19px] font-bold text-ink mt-0.5">${cond.label}</p>
+              ${state.consecutiveTiredDays >= 3 ? `<p class="text-[12px] font-bold mt-1" style="color:${cond.color};">3일 연속 조금 피곤함 · 조용한 안부를 전해보세요</p>` : (isTired ? `<p class="text-[13px] font-semibold mt-1" style="color:${cond.color};">아래 '푹 쉬세요' 이모티콘으로 안부를 전해보세요</p>` : '')}
+            </div>
+          </section>
+
+          <!-- Upcoming Hospital Schedule Card (Synced) -->
+          ${upcomingEv ? `
+            <section class="bg-surface rounded-[22px] p-4 border border-line/70 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center" style="background:${evMeta.tint}; color:${evMeta.color};">
+                  ${evMeta.svg('w-5 h-5')}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[12px] font-bold" style="color:${evMeta.color};">어머니 다가오는 ${evMeta.label} 일정</p>
+                  <p class="text-[16px] font-bold text-ink truncate mt-0.5">${formatDateKorean(upcomingEv.dateKey)} ${upcomingEv.ampm} ${upcomingEv.hour} · ${upcomingEv.place}</p>
+                </div>
+              </div>
+              <button type="button" onclick="sendFamilyEmoticon('visitSafe')"
+                class="w-full min-h-[44px] rounded-[14px] text-[14px] font-bold transition-colors"
+                style="background:${evMeta.tint}; color:${evMeta.color};">
+                '잘 다녀오세요' 이모티콘 보내기
+              </button>
+            </section>
+          ` : ''}
+
+          ${parentRep ? `
+            <section class="bg-surface rounded-[20px] p-4 border border-line/70 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background:${parentRep.bg}; color:${parentRep.color};">
+                  ${parentRep.svg}
+                </div>
+                <div>
+                  <p class="text-[12px] font-bold text-ink-muted">어머니의 답장</p>
+                  <p class="text-[17px] font-bold text-ink mt-0.5">${parentRep.label}</p>
+                </div>
+              </div>
+              <span class="text-[12px] font-semibold text-ink-muted tabular-nums">${state.latestParentReply.time}</span>
+            </section>
+          ` : ''}
+
+          <section class="bg-surface rounded-[22px] p-4 border border-line/60 space-y-3">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-[16px] font-bold text-ink">나도 잘 지내요</h2>
+              <span class="text-[12px] font-semibold text-ink-muted tabular-nums">${state.childStatusTime}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">${childStatusPillsHTML}</div>
+          </section>
+
+          <section class="bg-surface rounded-[22px] p-5 space-y-3.5 border border-line/60">
+            <div>
+              <h2 class="text-[18px] font-bold text-ink">이모티콘으로 안부 보내기</h2>
+              <p class="text-[13px] text-ink-secondary mt-0.5">누르면 어머니 홈 화면에 바로 전달돼요</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">${familyStickerGridHTML}</div>
+          </section>
+
+          <div class="bg-surface rounded-[22px] p-5 grid grid-cols-2 divide-x divide-divider border border-line/60">
+            <div class="pr-4">
+              <p class="text-[13px] font-semibold text-ink-secondary">오늘 복약</p>
+              <p class="text-[24px] font-bold text-accent tabular-nums mt-1">${prog.doneMeds} / ${state.medications.length}</p>
+            </div>
+            <div class="pl-5">
+              <p class="text-[13px] font-semibold text-ink-secondary">오늘 전체 달성</p>
+              <p class="text-[24px] font-bold text-ink tabular-nums mt-1">${prog.percent}%</p>
+            </div>
+          </div>
+
+          <section class="bg-surface rounded-[22px] px-5 pt-5 pb-2 border border-line/60">
+            <h2 class="text-[18px] font-bold text-ink mb-2">실시간 복약 안심 현황</h2>
+            <div>${medStatusHTML}</div>
+          </section>
+
+          ${latestPhoto ? `
+            <section class="bg-surface rounded-[22px] p-5 space-y-3.5 border border-line/60">
+              <div class="flex items-center justify-between">
+                <h2 class="text-[18px] font-bold text-ink">어머니의 최근 사진</h2>
+                <span class="text-[12px] font-semibold text-ink-muted tabular-nums">${latestPhoto.dateLabel}</span>
+              </div>
+              <div class="w-full aspect-[4/3] rounded-[18px] overflow-hidden bg-canvas border border-line">
+                <img src="${latestPhoto.dataUrl}" alt="${latestPhoto.caption}" class="w-full h-full object-cover"/>
+              </div>
+              <p class="text-[15px] font-semibold text-ink leading-snug break-keep">${latestPhoto.caption}</p>
+              <button type="button" onclick="toggleFamilyPhotoLike('${latestPhoto.id}')"
+                class="w-full min-h-[46px] rounded-[14px] text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-colors ${
+                  latestPhoto.likedByFamily ? 'bg-coral-soft text-coral' : 'bg-canvas text-ink hover:bg-line'
+                }">
+                ${ICONS.heart('w-5 h-5', latestPhoto.likedByFamily)}
+                <span>${latestPhoto.likedByFamily ? '좋아요 보냄 (어머니 정원에 나비 방문!)' : '사진에 좋아요 보내기'}</span>
+              </button>
+            </section>
+          ` : ''}
+
+          <section class="bg-surface rounded-[22px] p-5 space-y-3.5 border border-line/60">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-[18px] font-bold text-ink">어머니의 정원 (Lv.${lvInfo.level})</h2>
+                <p class="text-[13px] text-ink-secondary mt-0.5">${lvInfo.title} · ${GARDEN_THEMES[state.gardenTheme].label}</p>
+              </div>
+              <span class="text-[12px] font-bold text-accent bg-accent-soft px-2.5 py-1 rounded-lg">실시간</span>
+            </div>
+            ${renderGardenCanvasHTML({ interactive: false })}
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="familyGiftWater()"
+                class="min-h-[46px] rounded-[14px] bg-[#E0F2FE] hover:bg-[#BAE6FD] text-[#0284C7] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                ${ICONS.droplet('w-4 h-4')}
+                <span>물방울 2개 선물</span>
+              </button>
+              <button type="button" onclick="familySendButterfly()"
+                class="min-h-[46px] rounded-[14px] bg-[#FFFBEB] hover:bg-[#FDE68A] text-[#D97706] text-[13px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                ${ICONS.sparkles('w-4 h-4')}
+                <span>나비 날려보내기</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function setChildStatus(id) {
+      state.childStatus = id;
+      state.childStatusTime = getNowKoreanTime();
+      renderFamilyReport();
+      showToast(`내 근황을 '${CHILD_STATUSES[id].label}'(으)로 공유했어요`);
+    }
+
+    function sendFamilyEmoticon(id) {
+      const st = FAMILY_EMOTICONS[id];
+      if (!st) return;
+      state.latestFamilySticker = {
+        id: st.id,
+        sender: '딸 지영',
+        time: getNowKoreanTime()
+      };
+      state.lastPoppedStickerId = st.id;
+      renderFamilyReport();
+      showToast(`'${st.label}' 이모티콘을 어머니 홈에 보냈어요`);
+      setTimeout(() => { state.lastPoppedStickerId = null; }, 450);
+    }
+
+    function familyGiftWater() {
+      state.waterDrops += 2;
+      renderFamilyReport();
+      showToast('어머니 정원에 물방울 2개를 선물했습니다!');
+    }
+
+    function familySendButterfly() {
+      const colors = ['#D97706', '#E11D48', '#7C3AED', '#0284C7'];
+      state.butterflies.push({
+        id: 'b-' + Date.now(),
+        x: Math.round(20 + Math.random() * 60),
+        y: Math.round(18 + Math.random() * 30),
+        color: colors[state.butterflies.length % colors.length]
+      });
+      renderFamilyReport();
+      showToast('어머니 정원에 새 나비를 날려보냈습니다!');
+    }
+
+    function toggleFamilyPhotoLike(photoId) {
+      const p = state.photos.find(x => x.id === photoId);
+      if (!p) return;
+      p.likedByFamily = !p.likedByFamily;
+      p.likes = Math.max(0, p.likes + (p.likedByFamily ? 1 : -1));
+      if (p.likedByFamily) {
+        state.butterflies.push({
+          id: 'b-like-' + Date.now(),
+          x: Math.round(22 + Math.random() * 56),
+          y: Math.round(18 + Math.random() * 26),
+          color: '#F04452'
+        });
+      }
+      renderFamilyReport();
+      showToast(p.likedByFamily ? '좋아요를 보냈습니다 (어머니 정원에 나비가 날아갔어요!)' : '좋아요를 취소했습니다');
+    }
+
+    // Initialize immediately on load
+    renderParent();
+  </script>
+</body>
+</html>
