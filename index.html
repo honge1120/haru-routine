@@ -181,32 +181,62 @@
       border: 1.5px solid #fff;
     }
 
-    .mode-switch {
+    .role-badge-pill {
       display: inline-flex;
-      background: #E8ECEF;
-      padding: 3px;
-      border-radius: 12px;
-      gap: 2px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 9px;
-      cursor: pointer;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: calc(12.5px * var(--fs-scale));
+      font-weight: 800;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid #A7F3D0;
       white-space: nowrap;
-      transition: all 0.18s ease;
     }
-
-    .mode-btn.active {
+    .role-badge-pill.family {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #BFDBFE;
+    }
+    .role-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg-app);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .role-gate.open { display: flex; }
+    .role-gate-card {
+      width: 100%;
+      max-width: 400px;
       background: #fff;
-      color: var(--text-primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-float);
+      border: 1px solid var(--border);
+      text-align: center;
     }
+    .role-choice-btn {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #FAFBFC;
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .role-choice-btn:active { transform: scale(0.97); }
+    .role-choice-btn.parent:hover { background: var(--emerald-soft); border-color: var(--emerald); }
+    .role-choice-btn.family:hover { background: var(--blue-soft); border-color: var(--blue); }
 
     /* Cloud Sync Bar */
     .sync-bar {
@@ -1622,10 +1652,7 @@
           <button type="button" id="notifBtn" class="icon-btn" title="알림 및 데이터 설정" aria-label="알림 및 데이터 설정">
             <span class="ico-svg" style="width:20px;height:20px;"><svg viewBox="0 0 24 24" fill="none"><path d="M18 14.5V10a6 6 0 1 0-12 0v4.5l-1.5 2A1 1 0 0 0 5.3 18h13.4a1 1 0 0 0 .8-1.5l-1.5-2Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.8 18a2.3 2.3 0 0 0 4.4 0" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/></svg></span><span id="notifBadge" class="badge-dot"></span>
           </button>
-          <div class="mode-switch" role="tablist" aria-label="앱 모드 전환">
-            <button type="button" id="modeParentBtn" class="mode-btn active">부모님 앱</button>
-            <button type="button" id="modeFamilyBtn" class="mode-btn">가족 리포트</button>
-          </div>
+          <span id="roleBadgePill" class="role-badge-pill">부모님</span>
         </div>
       </header>
 
@@ -1659,6 +1686,31 @@
     </div>
   </div>
 
+  <!-- First-Time Role Selection Gate -->
+  <div id="roleGate" class="role-gate" role="dialog" aria-modal="true" aria-label="역할 선택">
+    <div class="role-gate-card">
+      <div style="width:56px;height:56px;border-radius:18px;background:var(--emerald-soft);display:inline-flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:12px;">🌱</div>
+      <h1 style="font-size:22px;font-weight:800;margin:0 0 6px;letter-spacing:-0.02em;">하루정원에 오신 걸 환영해요</h1>
+      <p style="font-size:14px;color:var(--text-secondary);margin:0 0 22px;line-height:1.5;">누가 이 휴대폰에서 사용하시나요?<br/>선택하신 역할에 맞는 화면만 깔끔하게 보여드려요.</p>
+
+      <button type="button" id="chooseParentBtn" class="role-choice-btn parent">
+        <div style="width:48px;height:48px;border-radius:15px;background:#ECFDF5;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🌷</div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:3px;">부모님으로 시작하기</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.4;">내 하루 루틴·복약 체크, 건강 달력, 가족 정원 꾸미기</div>
+        </div>
+      </button>
+
+      <button type="button" id="chooseFamilyBtn" class="role-choice-btn family" style="margin-bottom:0;">
+        <div style="width:48px;height:48px;border-radius:15px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">💌</div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:var(--text-primary);margin-bottom:3px;">가족(자녀)으로 시작하기</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.4;">어머니 실시간 복약·운동 리포트, 안부·화단 몰래 돕기</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1677,6 +1729,7 @@
     (function () {
       const STORAGE_KEY = 'haru_garden_v2_state';
       const CODE_STORAGE_KEY = 'haru_garden_family_code';
+      const ROLE_STORAGE_KEY = 'haru_garden_device_role';
       const SUPABASE_URL = 'https://wlxsosjqvjreaawietgr.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_nk-Yeft2FtiWxxS7qegMzg_LlOYP7Pe';
       const SHARED_KEYS = [
@@ -1980,16 +2033,32 @@
       let syncPushTimer = null;
       let syncPollInterval = null;
 
+      let deviceRole = '';
       try {
-        const urlCode = new URLSearchParams(window.location.search).get('code');
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = params.get('code');
+        const urlRole = params.get('role');
         const savedCode = localStorage.getItem(CODE_STORAGE_KEY);
+        const savedRole = localStorage.getItem(ROLE_STORAGE_KEY);
+
         if (urlCode && /^\d{6}$/.test(urlCode.trim())) {
           familyCode = urlCode.trim();
           localStorage.setItem(CODE_STORAGE_KEY, familyCode);
         } else if (savedCode && /^\d{6}$/.test(savedCode.trim())) {
           familyCode = savedCode.trim();
         }
+
+        if (urlRole === 'parent' || urlRole === 'family') {
+          deviceRole = urlRole;
+          localStorage.setItem(ROLE_STORAGE_KEY, deviceRole);
+        } else if (savedRole === 'parent' || savedRole === 'family') {
+          deviceRole = savedRole;
+        }
       } catch (e) {}
+
+      if (deviceRole) {
+        state.mode = deviceRole;
+      }
 
       function extractSharedState() {
         const shared = {};
@@ -2950,8 +3019,11 @@
         document.getElementById('fontSizeBtn').classList.toggle('active', !!state.largeText);
         document.getElementById('notifBadge').classList.toggle('hidden', !state.unreadNotif);
 
-        document.getElementById('modeParentBtn').classList.toggle('active', state.mode === 'parent');
-        document.getElementById('modeFamilyBtn').classList.toggle('active', state.mode === 'family');
+        const roleBadge = document.getElementById('roleBadgePill');
+        if (roleBadge) {
+          roleBadge.textContent = state.mode === 'family' ? '가족 리포트' : '부모님 앱';
+          roleBadge.classList.toggle('family', state.mode === 'family');
+        }
 
         const headerTitle = document.getElementById('headerTitle');
         const main = document.getElementById('mainContent');
@@ -3032,9 +3104,14 @@
             </div>
           </div>
 
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F2F4F6;display:flex;gap:8px;">
-            <button type="button" class="mini-add-btn" style="flex:1;" data-action="export-backup">💾 기록 백업(복사)</button>
-            <button type="button" class="mini-add-btn" style="flex:1;color:var(--coral);" data-action="reset-demo">↺ 체험 초기화</button>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F2F4F6;display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="mini-add-btn" style="width:100%;" data-action="switch-device-role">
+              🔄 이 기기 역할 변경 (현재: ${state.mode === 'family' ? '가족 리포트' : '부모님 앱'} → ${state.mode === 'family' ? '부모님 앱' : '가족 리포트'})
+            </button>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="mini-add-btn" style="flex:1;" data-action="export-backup">💾 기록 백업(복사)</button>
+              <button type="button" class="mini-add-btn" style="flex:1;color:var(--coral);" data-action="reset-demo">↺ 체험 초기화</button>
+            </div>
           </div>
         `);
       }
@@ -3309,7 +3386,8 @@
         const base = (window.location.href && window.location.href.startsWith('http'))
           ? window.location.origin + window.location.pathname
           : 'https://honge1120.github.io/haru-routine/';
-        return base + '?code=' + code;
+        const targetRole = state.mode === 'family' ? 'parent' : 'family';
+        return base + '?code=' + code + '&role=' + targetRole;
       }
 
       function openSyncModal() {
@@ -3329,7 +3407,7 @@
               <button type="button" id="manualSyncNowBtn" class="mini-add-btn" style="padding:12px;">🔄 지금 바로 최신 상태 불러오기</button>
               <button type="button" id="disconnectSyncBtn" class="mini-add-btn" style="padding:12px;color:var(--coral);">연결 해제 (혼자 체험 모드로 전환)</button>
             </div>
-            <p class="card-sub" style="text-align:center;">부모님 폰에서 위 초대 링크를 한 번 누르면 별도 로그인 없이 바로 같은 가족 정원으로 연결됩니다.</p>
+            <p class="card-sub" style="text-align:center;">${state.mode === 'family' ? '부모님 폰에서 이 링크를 누르면 바로 부모님 앱으로 자동 연결됩니다.' : '가족(자녀) 폰에서 이 링크를 누르면 바로 가족 리포트로 자동 연결됩니다.'}</p>
           `);
           document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
             const shareText = '[하루정원] 우리 가족 정원에 초대해요! 아래 링크를 눌러 바로 연결해 보세요 🌱\n' + inviteUrl;
@@ -3502,8 +3580,22 @@
       }
 
       /* ===================== EVENTS ===================== */
-      document.getElementById('modeParentBtn').addEventListener('click', () => { state.mode = 'parent'; render(); });
-      document.getElementById('modeFamilyBtn').addEventListener('click', () => { state.mode = 'family'; render(); });
+      function setDeviceRole(role) {
+        deviceRole = role;
+        state.mode = role;
+        try { localStorage.setItem(ROLE_STORAGE_KEY, role); } catch (e) {}
+        document.getElementById('roleGate').classList.remove('open');
+        render(true);
+      }
+
+      document.getElementById('chooseParentBtn').addEventListener('click', () => {
+        setDeviceRole('parent');
+        showToast('🌷 부모님 앱으로 시작합니다!');
+      });
+      document.getElementById('chooseFamilyBtn').addEventListener('click', () => {
+        setDeviceRole('family');
+        showToast('💌 가족 리포트로 시작합니다!');
+      });
       document.getElementById('fontSizeBtn').addEventListener('click', () => {
         state.largeText = !state.largeText;
         render();
@@ -3854,6 +3946,11 @@
           else if (k === 'hospital') showPushBanner('🏥', '병원 방문 2시간 전 안내', '서울바른내과 오전 10시 예약이 있어요. 신분증을 챙겨주세요.');
           else if (k === 'stock') showPushBanner('📦', '아침 혈압약 5일분 남았어요', '미리 병원 방문 일정을 잡아두시면 안심돼요.');
           else showPushBanner('💌', '가족 조용한 알림', '어머니께서 아침 유산균을 복용하셨어요. 안심하셔도 돼요!');
+        } else if (action === 'switch-device-role') {
+          const nextRole = state.mode === 'family' ? 'parent' : 'family';
+          setDeviceRole(nextRole);
+          closeModal();
+          showToast(nextRole === 'family' ? '💌 가족 리포트 전용으로 전환했어요.' : '🌷 부모님 앱 전용으로 전환했어요.');
         } else if (action === 'export-backup') {
           const dataStr = JSON.stringify(state);
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3885,6 +3982,9 @@
       document.getElementById('modalBody').addEventListener('click', handleActionClick);
 
       render(true);
+      if (!deviceRole) {
+        document.getElementById('roleGate').classList.add('open');
+      }
       if (familyCode) {
         pullStateFromCloud(true).then(() => startCloudPolling());
       }
