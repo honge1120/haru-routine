@@ -208,6 +208,68 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
+    /* Cloud Sync Bar */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #FFFFFF;
+      border-bottom: 1px solid rgba(229, 232, 235, 0.8);
+      font-size: calc(12.5px * var(--fs-scale));
+    }
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9CA3AF;
+      flex-shrink: 0;
+    }
+    .sync-dot.online {
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .sync-btn {
+      border: 1px solid var(--border);
+      background: #F6F8FA;
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: calc(12px * var(--fs-scale));
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-btn.connected {
+      background: var(--emerald-soft);
+      border-color: #A7F3D0;
+      color: var(--emerald-dark);
+    }
+    .code-display-box {
+      background: #F6F8FA;
+      border: 1.5px dashed var(--emerald);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .code-digits {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--emerald-dark);
+      margin: 6px 0;
+    }
+
     /* Main content */
     .main-content {
       flex: 1;
@@ -1567,6 +1629,15 @@
         </div>
       </header>
 
+      <!-- Family Cloud Sync Bar -->
+      <div class="sync-bar">
+        <div class="sync-status">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncText">혼자 체험 중 (로컬 저장)</span>
+        </div>
+        <button type="button" id="openSyncBtn" class="sync-btn">🔗 가족 연결</button>
+      </div>
+
       <!-- Main View Container -->
       <main id="mainContent" class="main-content"></main>
 
@@ -1605,6 +1676,13 @@
   <script>
     (function () {
       const STORAGE_KEY = 'haru_garden_v2_state';
+      const CODE_STORAGE_KEY = 'haru_garden_family_code';
+      const SUPABASE_URL = 'https://wlxsosjqvjreaawietgr.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_nk-Yeft2FtiWxxS7qegMzg_LlOYP7Pe';
+      const SHARED_KEYS = [
+        'condition', 'familyStatus', 'messages', 'meds', 'routines',
+        'events', 'streakDays', 'monthlyRate', 'completedDates', 'photos', 'garden'
+      ];
 
       const SVG_ICONS = {
         sprout: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20v-8.5" stroke="#059669" stroke-width="2" stroke-linecap="round"/><path d="M12 13.5C7.6 13.5 5 11 5 7.5c3.5 0 6.2 1.8 7 6Z" fill="#A7F3D0" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.5c4.4 0 7-2.5 7-6-3.5 0-6.2 1.8-7 6Z" fill="#6EE7B7" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/></svg>',
@@ -1895,11 +1973,158 @@
       let activeGardenFx = null;
       let gardenFxTimer = null;
 
-      function saveState() {
+      let familyCode = '';
+      let familyName = '우리 가족 정원';
+      let lastCloudUpdatedAt = '';
+      let isCloudConnected = false;
+      let syncPushTimer = null;
+      let syncPollInterval = null;
+
+      try {
+        const urlCode = new URLSearchParams(window.location.search).get('code');
+        const savedCode = localStorage.getItem(CODE_STORAGE_KEY);
+        if (urlCode && /^\d{6}$/.test(urlCode.trim())) {
+          familyCode = urlCode.trim();
+          localStorage.setItem(CODE_STORAGE_KEY, familyCode);
+        } else if (savedCode && /^\d{6}$/.test(savedCode.trim())) {
+          familyCode = savedCode.trim();
+        }
+      } catch (e) {}
+
+      function extractSharedState() {
+        const shared = {};
+        SHARED_KEYS.forEach(k => { shared[k] = state[k]; });
+        return shared;
+      }
+
+      function applySharedState(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        const def = createDefaultState();
+        SHARED_KEYS.forEach(k => {
+          if (remote[k] !== undefined) state[k] = remote[k];
+        });
+        state.garden = Object.assign({}, def.garden, state.garden || {}, {
+          careDone: Object.assign({}, def.garden.careDone, (state.garden && state.garden.careDone) || {}),
+          familyPots: (state.garden && Array.isArray(state.garden.familyPots) && state.garden.familyPots.length)
+            ? state.garden.familyPots
+            : def.garden.familyPots
+        });
+      }
+
+      function updateSyncBarUI() {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncText');
+        const btn = document.getElementById('openSyncBtn');
+        if (!dot || !txt || !btn) return;
+        if (familyCode && isCloudConnected) {
+          dot.classList.add('online');
+          txt.textContent = familyName + ' · 코드 ' + familyCode + ' 실시간 연동';
+          btn.textContent = '초대 · 관리';
+          btn.classList.add('connected');
+        } else if (familyCode) {
+          dot.classList.remove('online');
+          txt.textContent = '코드 ' + familyCode + ' 연결 확인 중...';
+          btn.textContent = '연결 설정';
+          btn.classList.remove('connected');
+        } else {
+          dot.classList.remove('online');
+          txt.textContent = '혼자 체험 중 (로컬 저장)';
+          btn.textContent = '🔗 가족 연결';
+          btn.classList.remove('connected');
+        }
+      }
+
+      async function sbFetch(path, options) {
+        const opts = Object.assign({ method: 'GET' }, options || {});
+        opts.headers = Object.assign({
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        }, opts.headers || {});
+        const res = await fetch(SUPABASE_URL + path, opts);
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error('HTTP ' + res.status + ' ' + errText);
+        }
+        const ct = res.headers.get('content-type') || '';
+        return ct.includes('application/json') ? res.json() : null;
+      }
+
+      async function pushStateToCloud() {
+        if (!familyCode) return;
+        try {
+          const nowIso = new Date().toISOString();
+          await sbFetch('/rest/v1/family_gardens', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({
+              invite_code: familyCode,
+              family_name: familyName,
+              state_json: extractSharedState(),
+              updated_at: nowIso
+            })
+          });
+          lastCloudUpdatedAt = nowIso;
+          isCloudConnected = true;
+          updateSyncBarUI();
+        } catch (e) {
+          isCloudConnected = false;
+          updateSyncBarUI();
+        }
+      }
+
+      async function pullStateFromCloud(silent) {
+        if (!familyCode) return false;
+        try {
+          const rows = await sbFetch('/rest/v1/family_gardens?invite_code=eq.' + encodeURIComponent(familyCode) + '&select=*');
+          if (!Array.isArray(rows) || rows.length === 0) {
+            if (!silent) showToast('입력하신 6자리 초대 코드를 찾을 수 없어요.');
+            return false;
+          }
+          const row = rows[0];
+          isCloudConnected = true;
+          familyName = row.family_name || '우리 가족 정원';
+          const modalOpen = document.getElementById('modalBackdrop').classList.contains('open');
+          if (row.updated_at && row.updated_at !== lastCloudUpdatedAt) {
+            lastCloudUpdatedAt = row.updated_at;
+            if (!modalOpen || !silent) {
+              applySharedState(row.state_json);
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+              render(true);
+              if (!silent) showToast('🟢 가족 정원(' + familyCode + ')과 실시간 연결되었어요!');
+            }
+          }
+          updateSyncBarUI();
+          return true;
+        } catch (e) {
+          isCloudConnected = false;
+          updateSyncBarUI();
+          if (!silent) showToast('클라우드 연결에 실패했어요. Supabase SQL 실행 여부를 확인해 주세요.');
+          return false;
+        }
+      }
+
+      function startCloudPolling() {
+        clearInterval(syncPollInterval);
+        if (!familyCode) return;
+        syncPollInterval = setInterval(() => {
+          if (document.visibilityState === 'visible') pullStateFromCloud(true);
+        }, 4000);
+      }
+
+      function scheduleCloudPush() {
+        if (!familyCode) return;
+        clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => { pushStateToCloud(); }, 350);
+      }
+
+      function saveState(skipCloudPush) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Storage full or restricted; keep in-memory state working
+        }
+        if (!skipCloudPush && familyCode) {
+          scheduleCloudPush();
         }
       }
 
@@ -2720,7 +2945,7 @@
         `;
       }
 
-      function render() {
+      function render(skipCloudPush) {
         document.body.classList.toggle('large-text', !!state.largeText);
         document.getElementById('fontSizeBtn').classList.toggle('active', !!state.largeText);
         document.getElementById('notifBadge').classList.toggle('hidden', !state.unreadNotif);
@@ -2749,7 +2974,8 @@
           else if (state.activeTab === 'record') main.innerHTML = renderRecordTab();
           else main.innerHTML = renderGardenTab();
         }
-        saveState();
+        saveState(skipCloudPush);
+        updateSyncBarUI();
       }
 
       /* ===================== MODALS ===================== */
@@ -3079,6 +3305,115 @@
         });
       }
 
+      function getInviteUrl(code) {
+        const base = (window.location.href && window.location.href.startsWith('http'))
+          ? window.location.origin + window.location.pathname
+          : 'https://honge1120.github.io/haru-routine/';
+        return base + '?code=' + code;
+      }
+
+      function openSyncModal() {
+        if (familyCode) {
+          const inviteUrl = getInviteUrl(familyCode);
+          openModal('🔗 실시간 가족 정원 연결', `
+            <div class="code-display-box">
+              <div style="font-size:13px;font-weight:700;color:var(--text-secondary);">${escapeHtml(familyName)} 초대 코드</div>
+              <div class="code-digits">${escapeHtml(familyCode)}</div>
+              <div style="font-size:12px;color:${isCloudConnected ? 'var(--emerald-dark)' : 'var(--coral)'};font-weight:700;">
+                ${isCloudConnected ? '🟢 Supabase 실시간 동기화 연결됨' : '⚠️ 연결 대기 중 (네트워크/SQL 확인)'}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+              <button type="button" id="copyInviteLinkBtn" class="full-submit-btn">💌 카카오톡 공유용 초대 링크 복사</button>
+              <button type="button" id="copyCodeOnlyBtn" class="mini-add-btn" style="padding:12px;">📋 6자리 코드만 복사 (${escapeHtml(familyCode)})</button>
+              <button type="button" id="manualSyncNowBtn" class="mini-add-btn" style="padding:12px;">🔄 지금 바로 최신 상태 불러오기</button>
+              <button type="button" id="disconnectSyncBtn" class="mini-add-btn" style="padding:12px;color:var(--coral);">연결 해제 (혼자 체험 모드로 전환)</button>
+            </div>
+            <p class="card-sub" style="text-align:center;">부모님 폰에서 위 초대 링크를 한 번 누르면 별도 로그인 없이 바로 같은 가족 정원으로 연결됩니다.</p>
+          `);
+          document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
+            const shareText = '[하루정원] 우리 가족 정원에 초대해요! 아래 링크를 눌러 바로 연결해 보세요 🌱\n' + inviteUrl;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(shareText).then(() => showToast('💌 초대 링크를 복사했어요! 카톡에 붙여넣어 보내세요.')).catch(() => fallbackCopy(shareText));
+            } else { fallbackCopy(shareText); }
+          });
+          document.getElementById('copyCodeOnlyBtn').addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(familyCode).then(() => showToast('📋 코드 ' + familyCode + '을(를) 복사했어요.')).catch(() => fallbackCopy(familyCode));
+            } else { fallbackCopy(familyCode); }
+          });
+          document.getElementById('manualSyncNowBtn').addEventListener('click', () => {
+            pullStateFromCloud(false);
+          });
+          document.getElementById('disconnectSyncBtn').addEventListener('click', () => {
+            familyCode = '';
+            isCloudConnected = false;
+            lastCloudUpdatedAt = '';
+            clearInterval(syncPollInterval);
+            try { localStorage.removeItem(CODE_STORAGE_KEY); } catch (err) {}
+            closeModal();
+            updateSyncBarUI();
+            showToast('가족 연결을 해제하고 로컬 모드로 전환했어요.');
+          });
+          return;
+        }
+
+        openModal('🔗 실시간 가족 정원 연결', `
+          <p class="card-sub" style="margin-bottom:14px;">새 가족 정원을 만들어 6자리 코드를 받거나, 가족에게 받은 6자리 코드를 입력해 부모님 폰과 자녀 폰을 실시간 연결하세요.</p>
+          <form id="createFamilyForm" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #EEF1F4;">
+            <div class="form-group">
+              <label class="form-label" for="newFamilyNameInput">1. 새 가족 정원 만들기</label>
+              <input id="newFamilyNameInput" class="form-input" type="text" value="우리 가족 정원" placeholder="예: 엄마와 지영이네 정원" required />
+            </div>
+            <button type="submit" class="full-submit-btn">🌱 새 가족 정원 만들고 코드 받기</button>
+          </form>
+
+          <form id="joinFamilyForm">
+            <div class="form-group">
+              <label class="form-label" for="joinCodeInput">2. 초대 코드로 입장하기 (6자리 숫자)</label>
+              <input id="joinCodeInput" class="form-input" type="text" inputmode="numeric" maxlength="6" placeholder="예: 482910" required />
+            </div>
+            <button type="submit" class="full-submit-btn" style="background:var(--blue);">🔑 코드 입력하고 바로 연결하기</button>
+          </form>
+        `);
+
+        document.getElementById('createFamilyForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const nameVal = document.getElementById('newFamilyNameInput').value.trim() || '우리 가족 정원';
+          const newCode = String(Math.floor(100000 + Math.random() * 900000));
+          familyName = nameVal;
+          familyCode = newCode;
+          try { localStorage.setItem(CODE_STORAGE_KEY, familyCode); } catch (err) {}
+          await pushStateToCloud();
+          startCloudPolling();
+          if (isCloudConnected) {
+            showToast('🌱 가족 정원(' + familyCode + ')을 만들었어요!');
+          } else {
+            showToast('코드를 생성했어요. Supabase SQL 실행 후 동기화됩니다.');
+          }
+          openSyncModal();
+        });
+
+        document.getElementById('joinFamilyForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const raw = document.getElementById('joinCodeInput').value.replace(/\D/g, '').trim();
+          if (raw.length !== 6) {
+            showToast('6자리 숫자 코드를 정확히 입력해 주세요.');
+            return;
+          }
+          familyCode = raw;
+          const ok = await pullStateFromCloud(false);
+          if (ok) {
+            try { localStorage.setItem(CODE_STORAGE_KEY, familyCode); } catch (err) {}
+            startCloudPolling();
+            closeModal();
+          } else {
+            familyCode = '';
+            updateSyncBarUI();
+          }
+        });
+      }
+
       function openFamilyPotModal(potId) {
         const pot = state.garden.familyPots.find(p => p.id === potId);
         if (!pot) return;
@@ -3175,6 +3510,7 @@
         showToast(state.largeText ? '큰 글씨 모드를 켰어요.' : '기본 글씨 크기로 돌아왔어요.');
       });
       document.getElementById('notifBtn').addEventListener('click', openNotifModal);
+      document.getElementById('openSyncBtn').addEventListener('click', openSyncModal);
       document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
       document.getElementById('modalBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modalBackdrop') closeModal();
@@ -3548,7 +3884,10 @@
       document.getElementById('mainContent').addEventListener('click', handleActionClick);
       document.getElementById('modalBody').addEventListener('click', handleActionClick);
 
-      render();
+      render(true);
+      if (familyCode) {
+        pullStateFromCloud(true).then(() => startCloudPolling());
+      }
     })();
   </script>
 </body>
