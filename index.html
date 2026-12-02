@@ -3580,10 +3580,23 @@
       }
 
       /* ===================== EVENTS ===================== */
+      function cleanRoleParamFromUrl() {
+        try {
+          if (window.location.href && window.location.href.startsWith('http') && window.history && window.history.replaceState) {
+            const u = new URL(window.location.href);
+            if (u.searchParams.has('role')) {
+              u.searchParams.delete('role');
+              window.history.replaceState({}, '', u.toString());
+            }
+          }
+        } catch (e) {}
+      }
+
       function setDeviceRole(role) {
         deviceRole = role;
         state.mode = role;
         try { localStorage.setItem(ROLE_STORAGE_KEY, role); } catch (e) {}
+        cleanRoleParamFromUrl();
         document.getElementById('roleGate').classList.remove('open');
         render(true);
       }
@@ -3981,6 +3994,7 @@
       document.getElementById('mainContent').addEventListener('click', handleActionClick);
       document.getElementById('modalBody').addEventListener('click', handleActionClick);
 
+      cleanRoleParamFromUrl();
       render(true);
       if (!deviceRole) {
         document.getElementById('roleGate').classList.add('open');
