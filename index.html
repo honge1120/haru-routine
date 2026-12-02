@@ -400,7 +400,7 @@
       transition: all 0.16s ease;
     }
 
-    .condition-btn .emoji { font-size: 24px; line-height: 1; }
+    .condition-btn .emoji { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
     .condition-btn .label {
       font-size: calc(13px * var(--fs-scale));
       font-weight: 700;
@@ -560,10 +560,22 @@
       flex: 1;
     }
 
+    .ico-svg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .ico-svg svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
     .row-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -716,7 +728,7 @@
 
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
       text-align: center;
     }
@@ -729,7 +741,9 @@
     }
 
     .cal-day {
-      aspect-ratio: 1;
+      width: 100%;
+      min-width: 0;
+      min-height: 52px;
       border-radius: 12px;
       border: 1.5px solid transparent;
       background: transparent;
@@ -742,7 +756,15 @@
       font-weight: 700;
       color: var(--text-primary);
       cursor: pointer;
-      padding: 2px;
+      padding: 4px 2px;
+    }
+    .cal-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 16px;
+      line-height: 1;
     }
 
     .cal-day.today {
@@ -1035,7 +1057,7 @@
       transition: all 0.15s ease;
     }
 
-    .nav-btn .nav-ico { font-size: 21px; line-height: 1; }
+    .nav-btn .nav-ico { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
     .nav-btn.active {
       color: var(--emerald-dark);
       background: var(--emerald-soft);
@@ -1165,6 +1187,8 @@
 
     .form-group {
       margin-bottom: 14px;
+      width: 100%;
+      min-width: 0;
     }
 
     .form-label {
@@ -1176,14 +1200,36 @@
     }
 
     .form-input, .form-select, .form-textarea {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       border: 1.5px solid var(--border);
       border-radius: 13px;
       padding: 12px 14px;
-      font-size: calc(15px * var(--fs-scale));
+      min-height: 48px;
+      font-size: max(16px, calc(15px * var(--fs-scale)));
+      line-height: 1.35;
       font-family: inherit;
       color: var(--text-primary);
       background: #FAFBFC;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="date"].form-input {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    input[type="date"].form-input::-webkit-date-and-time-value {
+      text-align: left;
+      width: 100%;
     }
     .form-input:focus, .form-select:focus, .form-textarea:focus {
       outline: none;
@@ -1289,7 +1335,7 @@
         <div class="header-actions">
           <button type="button" id="fontSizeBtn" class="icon-btn" title="글자 크기 전환" aria-label="글자 크기 전환">가+</button>
           <button type="button" id="notifBtn" class="icon-btn" title="알림 및 데이터 설정" aria-label="알림 및 데이터 설정">
-            🔔<span id="notifBadge" class="badge-dot"></span>
+            <span class="ico-svg" style="width:20px;height:20px;"><svg viewBox="0 0 24 24" fill="none"><path d="M18 14.5V10a6 6 0 1 0-12 0v4.5l-1.5 2A1 1 0 0 0 5.3 18h13.4a1 1 0 0 0 .8-1.5l-1.5-2Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.8 18a2.3 2.3 0 0 0 4.4 0" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/></svg></span><span id="notifBadge" class="badge-dot"></span>
           </button>
           <div class="mode-switch" role="tablist" aria-label="앱 모드 전환">
             <button type="button" id="modeParentBtn" class="mode-btn active">부모님 앱</button>
@@ -1304,15 +1350,15 @@
       <!-- Bottom Navigation (Parent mode) -->
       <nav id="bottomNav" class="bottom-nav" aria-label="하단 메뉴">
         <button type="button" class="nav-btn active" data-nav="today">
-          <span class="nav-ico">☀️</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#FDE68A" stroke="#D97706" stroke-width="1.9"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="#F59E0B" stroke-width="1.9" stroke-linecap="round"/></svg></span>
           <span>내 하루</span>
         </button>
         <button type="button" class="nav-btn" data-nav="record">
-          <span class="nav-ico">📅</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="#EFF6FF" stroke="#3182F6" stroke-width="1.9"/><path d="M3.5 9.8h17M8 3.5v3M16 3.5v3" stroke="#3182F6" stroke-width="1.9" stroke-linecap="round"/><circle cx="9" cy="14" r="1.4" fill="#10B981"/><circle cx="15" cy="14" r="1.4" fill="#F04452"/></svg></span>
           <span>기록</span>
         </button>
         <button type="button" class="nav-btn" data-nav="garden">
-          <span class="nav-ico">🌷</span>
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20v-9" stroke="#059669" stroke-width="2" stroke-linecap="round"/><path d="M12 14c-4.5 0-7-2.6-7-6 3.5 0 6.2 1.8 7 6Z" fill="#A7F3D0" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12c4.5 0 7-2.6 7-6-3.5 0-6.2 1.8-7 6Z" fill="#6EE7B7" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 20h9" stroke="#059669" stroke-width="2" stroke-linecap="round"/></svg></span>
           <span>내 정원</span>
         </button>
       </nav>
@@ -1336,6 +1382,39 @@
   <script>
     (function () {
       const STORAGE_KEY = 'haru_garden_v2_state';
+
+      const SVG_ICONS = {
+        sprout: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20v-8.5" stroke="#059669" stroke-width="2" stroke-linecap="round"/><path d="M12 13.5C7.6 13.5 5 11 5 7.5c3.5 0 6.2 1.8 7 6Z" fill="#A7F3D0" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.5c4.4 0 7-2.5 7-6-3.5 0-6.2 1.8-7 6Z" fill="#6EE7B7" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        sunFace: '<svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="7.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.9"/><path d="M14 2.8v2.1M14 23.1v2.1M2.8 14h2.1M23.1 14h2.1M6.1 6.1l1.5 1.5M20.4 20.4l1.5 1.5M6.1 21.9l1.5-1.5M20.4 7.6l1.5-1.5" stroke="#F59E0B" stroke-width="1.9" stroke-linecap="round"/><circle cx="11.6" cy="13" r="1" fill="#92400E"/><circle cx="16.4" cy="13" r="1" fill="#92400E"/><path d="M11.6 16c.7.9 1.5 1.3 2.4 1.3s1.7-.4 2.4-1.3" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        calmFace: '<svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9.5" fill="#D1FAE5" stroke="#059669" stroke-width="1.9"/><circle cx="10.8" cy="12.6" r="1.2" fill="#065F46"/><circle cx="17.2" cy="12.6" r="1.2" fill="#065F46"/><path d="M11 16.5c.9.9 1.9 1.3 3 1.3s2.1-.4 3-1.3" stroke="#065F46" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        moonFace: '<svg viewBox="0 0 28 28" fill="none"><path d="M19.8 17.6A8.6 8.6 0 0 1 10.4 8.2a8.6 8.6 0 1 0 9.4 9.4Z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.9" stroke-linejoin="round"/><circle cx="19" cy="8.5" r="1.3" fill="#A78BFA"/><circle cx="22" cy="11.5" r="1" fill="#C4B5FD"/></svg>',
+        heartMail: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="3.5" fill="#EFF6FF" stroke="#3182F6" stroke-width="1.8"/><path d="M4.5 7.5 12 13l7.5-5.5" stroke="#3182F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11.4c-.7-1.1-2.2-1.1-2.6 0-.4 1 .7 2 2.6 3.1 1.9-1.1 3-2.1 2.6-3.1-.4-1.1-1.9-1.1-2.6 0Z" fill="#F04452"/></svg>',
+        pill: '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="12.5" width="14" height="7" rx="3.5" transform="rotate(-45 5 12.5)" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.9"/><path d="m9.5 9.5 5 5" stroke="#2563EB" stroke-width="1.9"/><path d="M12 7l2.5-2.5a3.5 3.5 0 0 1 5 5L17 12l-5-5Z" fill="#93C5FD" stroke="#2563EB" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+        water: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5C12 3.5 6 10.3 6 14.5a6 6 0 1 0 12 0C18 10.3 12 3.5 12 3.5Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5" stroke="#60A5FA" stroke-width="1.9" stroke-linecap="round"/></svg>',
+        stretch: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5.5" r="2.3" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/><path d="M6.5 11.2 12 9.5l5.5 1.7M12 9.5v5.3l-3.5 4.7M12 14.8l3.5 4.7" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        mic: '<svg viewBox="0 0 24 24" fill="none"><rect x="8.5" y="3.5" width="7" height="11" rx="3.5" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round"/></svg>',
+        camera: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 9a2.8 2.8 0 0 1 2.8-2.8h1.5l1.2-1.7h5l1.2 1.7h1.5A2.8 2.8 0 0 1 20 9v8.2a2.8 2.8 0 0 1-2.8 2.8H6.8A2.8 2.8 0 0 1 4 17.2V9Z" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/></svg>',
+        hospital: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="4" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.9"/><path d="M12 8.5v7M8.5 12h7" stroke="#E11D48" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        exercise: '<svg viewBox="0 0 24 24" fill="none"><circle cx="13.5" cy="5.5" r="2.2" fill="#A7F3D0" stroke="#059669" stroke-width="1.8"/><path d="m8 11.5 3.2-2 2.8 2.2 3-1.2M11.5 11.2 9.5 19M13.5 13.2l2.8 5.8" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        friends: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 10h11v4.8A4.2 4.2 0 0 1 11.8 19H9.2A4.2 4.2 0 0 1 5 14.8V10Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.9" stroke-linejoin="round"/><path d="M16 11.2h1.6a2.2 2.2 0 0 1 0 4.4H16" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/><path d="M8.5 6.8c0-.9.8-1.4.8-2.3M12.5 6.8c0-.9.8-1.4.8-2.3" stroke="#F59E0B" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        family: '<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 11.2 12 5l7.5 6.2v7.3A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-7.3Z" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 12.2c-.8-1.2-2.5-1.1-2.9.2-.4 1.2.8 2.4 2.9 3.6 2.1-1.2 3.3-2.4 2.9-3.6-.4-1.3-2.1-1.4-2.9-.2Z" fill="#F472B6"/></svg>',
+        pin: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.2 14.3 9l5.2.7-3.8 3.6.9 5.2L12 16l-4.6 2.5.9-5.2L4.5 9.7 9.7 9 12 4.2Z" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 19.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 2.9c0 5.2-7 9.6-7 9.6Z" fill="#FECDD3" stroke="#E11D48" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+        smile: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/><circle cx="9.2" cy="10.8" r="1" fill="#92400E"/><circle cx="14.8" cy="10.8" r="1" fill="#92400E"/><path d="M9 14.2c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5" stroke="#92400E" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        rice: '<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12h15a7.5 7.5 0 0 1-15 0Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.9" stroke-linejoin="round"/><path d="M6.8 12a5.2 5.2 0 0 1 10.4 0" fill="#FFFFFF" stroke="#D97706" stroke-width="1.7"/><path d="M8.5 19.5h7" stroke="#D97706" stroke-width="1.9" stroke-linecap="round"/></svg>',
+        flame: '<svg viewBox="0 0 24 24" fill="none"><path d="M12.5 3.5c.8 3.2-2 4.6-2 7.2 0 1.4 1 2.3 2.2 2.3 1.6 0 2.5-1.5 2.5-3.4 2 1.7 3.3 4 3.3 6.3a6.5 6.5 0 1 1-13 0c0-3.5 2.5-6.7 7-12.4Z" fill="#FED7AA" stroke="#EA580C" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        chart: '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/><path d="m7.5 14.5 3-3 2.5 2 3.5-4" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        sun: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.8" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M6 18l1.4-1.4M16.6 7.4 18 6" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        sparkle: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 13.8 9.2 19.5 11l-5.7 1.8L12 18.5l-1.8-5.7L4.5 11l5.7-1.8L12 3.5Z" fill="#FEF08A" stroke="#D97706" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+        book: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v16.5H7.5A2.5 2.5 0 0 0 5 21V5.5Z" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19" stroke="#059669" stroke-width="1.8"/></svg>',
+        flower: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="16.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="14.8" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="9.2" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="7.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/></svg>'
+      };
+
+      function ico(name, size) {
+        const s = size || 18;
+        const svg = SVG_ICONS[name] || SVG_ICONS.sprout;
+        return '<span class="ico-svg" style="width:' + s + 'px;height:' + s + 'px;">' + svg + '</span>';
+      }
 
       function pad2(n) { return String(n).padStart(2, '0'); }
       function formatDateKey(d) {
@@ -1422,6 +1501,31 @@
         { level: 4, name: '사계절 정원', needXp: 300 }
       ];
 
+      const EVENT_CATEGORIES = [
+        { id: '병원', label: '병원', icon: '🏥', svgKey: 'hospital', bg: '#FFE4E6', cardBg: '#FFF5F5', border: '#FECDD3', color: '#E11D48', keywords: ['병원', '내과', '치과', '정형외과', '안과', '이비인후과', '피부과', '한의원', '진료', '검진', '물리치료', '스케일링'] },
+        { id: '약국·약타기', label: '약국·약타기', icon: '💊', svgKey: 'pill', bg: '#DBEAFE', cardBg: '#EFF6FF', border: '#BFDBFE', color: '#2563EB', keywords: ['약국', '약타', '약 타', '복용약', '처방', '영양제', '혈압약'] },
+        { id: '운동', label: '운동', icon: '🚶', svgKey: 'exercise', bg: '#D1FAE5', cardBg: '#ECFDF5', border: '#A7F3D0', color: '#059669', keywords: ['운동', '산책', '걷기', '헬스', '요가', '수영', '스트레칭', '등산', '체조', '필라테스', '게이트볼', '파크골프'] },
+        { id: '친구 약속', label: '친구 약속', icon: '☕', svgKey: 'friends', bg: '#FEF3C7', cardBg: '#FFFBEB', border: '#FDE68A', color: '#D97706', keywords: ['친구', '약속', '동창', '동호회', '계모임', '커피', '점심', '저녁', '차 한잔', '만남'] },
+        { id: '가족 모임', label: '가족 모임', icon: '👨‍👩‍👧', svgKey: 'family', bg: '#FCE7F3', cardBg: '#FDF2F8', border: '#FBCFE8', color: '#DB2777', keywords: ['가족', '아들', '딸', '며느리', '사위', '손주', '손자', '손녀', '생신', '생일', '명절', '외식', '모임'] },
+        { id: '기타 일정', label: '기타 일정', icon: '📌', svgKey: 'pin', bg: '#F3E8FF', cardBg: '#FAF5FF', border: '#E9D5FF', color: '#7C3AED', keywords: [] }
+      ];
+
+      function getEventCategoryMeta(category, title) {
+        if (category === '치과') return EVENT_CATEGORIES[0];
+        const byId = EVENT_CATEGORIES.find(c => c.id === category || c.label === category);
+        if (byId) return byId;
+        return detectEventCategory(title || '');
+      }
+
+      function detectEventCategory(text) {
+        const t = String(text || '');
+        for (let i = 0; i < EVENT_CATEGORIES.length; i++) {
+          const cat = EVENT_CATEGORIES[i];
+          if (cat.keywords.some(kw => t.includes(kw))) return cat;
+        }
+        return EVENT_CATEGORIES[EVENT_CATEGORIES.length - 1];
+      }
+
       function createDefaultState() {
         const completedDates = [];
         for (let i = 1; i <= 6; i++) {
@@ -1453,7 +1557,9 @@
           ],
           events: [
             { id: 'ev1', date: addDaysKey(todayObj, 3), time: '오전 10:00', title: '내과 정기 진료', place: '서울바른내과', category: '병원' },
-            { id: 'ev2', date: addDaysKey(todayObj, 7), time: '오후 2:30', title: '치과 스케일링', place: '미소치과의원', category: '치과' }
+            { id: 'ev2', date: addDaysKey(todayObj, 4), time: '오전 11:00', title: '혈압약 타러 가기', place: '행복온누리약국', category: '약국·약타기' },
+            { id: 'ev3', date: addDaysKey(todayObj, 6), time: '오후 12:30', title: '동창 친구들 점심 약속', place: '단골 한정식', category: '친구 약속' },
+            { id: 'ev4', date: addDaysKey(todayObj, 8), time: '오후 5:30', title: '딸네 가족 저녁 모임', place: '우리 집', category: '가족 모임' }
           ],
           selectedDate: todayKey,
           calendarYear: todayObj.getFullYear(),
@@ -1648,13 +1754,14 @@
         if (upcoming) {
           const parts = upcoming.date.split('-');
           const dLabel = parseInt(parts[1], 10) + '월 ' + parseInt(parts[2], 10) + '일';
+          const upMeta = getEventCategoryMeta(upcoming.category, upcoming.title);
           hospitalHtml = `
-            <section class="card hospital-card">
+            <section class="card hospital-card" style="background:linear-gradient(135deg, ${upMeta.cardBg} 0%, #FFFFFF 100%);border-color:${upMeta.border};">
               <div class="hospital-info">
-                <div class="hospital-tag">🏥 다가오는 ${escapeHtml(upcoming.category)} 일정</div>
+                <div class="hospital-tag" style="color:${upMeta.color};">${ico(upMeta.svgKey, 16)} 다가오는 ${escapeHtml(upMeta.label)} 일정</div>
                 <div class="hospital-title">${dLabel} ${escapeHtml(upcoming.time)} · ${escapeHtml(upcoming.place || upcoming.title)}</div>
               </div>
-              <span class="pill-badge pill-coral">${getDdayLabel(upcoming.date)}</span>
+              <span class="pill-badge" style="background:${upMeta.bg};color:${upMeta.color};">${getDdayLabel(upcoming.date)}</span>
             </section>
           `;
         }
@@ -1666,7 +1773,7 @@
           return `
             <div class="list-row ${med.done ? 'done' : ''}">
               <div class="row-left">
-                <div class="row-icon" style="background:${med.done ? '#D1FAE5' : '#EFF6FF'};">💊</div>
+                <div class="row-icon" style="background:${med.done ? '#D1FAE5' : '#EFF6FF'};">${ico('pill', 22)}</div>
                 <div class="row-text">
                   <div class="row-meta-top">
                     <span class="timing-tag">${escapeHtml(med.timing)}</span>
@@ -1684,10 +1791,10 @@
         }).join('');
 
         const iconMap = {
-          check: { ico: '💧', bg: '#EFF6FF' },
-          timer: { ico: '🧘', bg: '#FFFBEB' },
-          voice: { ico: '🎙️', bg: '#F5F3FF' },
-          photo: { ico: '📷', bg: '#FFF1F2' }
+          check: { ico: ico('water', 22), bg: '#EFF6FF' },
+          timer: { ico: ico('stretch', 22), bg: '#FFFBEB' },
+          voice: { ico: ico('mic', 22), bg: '#F5F3FF' },
+          photo: { ico: ico('camera', 22), bg: '#FFF1F2' }
         };
 
         const routinesHtml = state.routines.map(r => {
@@ -1722,7 +1829,7 @@
               <div class="progress-fill" style="width:${pct}%;"></div>
             </div>
             <div class="encourage-pill">
-              <span>🌱</span>
+              ${ico('sprout', 20)}
               <span>${pct === 100 ? '오늘 목표를 모두 채우셨어요! 내 정원에 새싹이 활짝 피었어요.' : '하나씩 완료할 때마다 정원 물방울(+1)과 햇살(+5)이 모여요.'}</span>
             </div>
           </section>
@@ -1731,20 +1838,20 @@
 
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">😊 오늘의 컨디션</h2>
+              <h2 class="card-title">${ico('smile', 20)} 오늘의 컨디션</h2>
               <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;">${escapeHtml(state.condition.time)} 기록</span>
             </div>
             <div class="condition-grid">
               <button type="button" class="condition-btn ${state.condition.status === '활기차요' ? 'active-good' : ''}" data-action="set-condition" data-val="활기차요">
-                <span class="emoji">☀️</span>
+                <span class="emoji">${ico('sunFace', 32)}</span>
                 <span class="label">활기차요</span>
               </button>
               <button type="button" class="condition-btn ${state.condition.status === '무난해요' ? 'active-ok' : ''}" data-action="set-condition" data-val="무난해요">
-                <span class="emoji">🙂</span>
+                <span class="emoji">${ico('calmFace', 32)}</span>
                 <span class="label">무난해요</span>
               </button>
               <button type="button" class="condition-btn ${state.condition.status === '조금 피곤해요' ? 'active-tired' : ''}" data-action="set-condition" data-val="조금 피곤해요">
-                <span class="emoji">🌙</span>
+                <span class="emoji">${ico('moonFace', 32)}</span>
                 <span class="label">조금 피곤해요</span>
               </button>
             </div>
@@ -1753,12 +1860,12 @@
 
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">💌 가족의 안부</h2>
+              <h2 class="card-title">${ico('heartMail', 20)} 가족의 안부</h2>
               <span class="pill-badge pill-blue">${escapeHtml(state.familyStatus.status)}</span>
             </div>
             <div class="family-bubble">
               <div class="family-top">
-                <span class="family-sender">👩‍💼 ${escapeHtml(state.familyStatus.name)}</span>
+                <span class="family-sender">${ico('family', 18)} ${escapeHtml(state.familyStatus.name)}</span>
                 <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(state.familyStatus.time)}</span>
               </div>
               <div class="family-msg-text">
@@ -1768,10 +1875,10 @@
             </div>
             <div class="reply-label">이모티콘으로 간편 답장 보내기</div>
             <div class="quick-reply-grid">
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="💊" data-text="잘 챙겼어">💊 잘 챙겼어</button>
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="😊" data-text="컨디션 좋아">😊 컨디션 좋아</button>
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🍚" data-text="밥 꼭 먹어">🍚 밥 꼭 먹어</button>
-              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="❤️" data-text="고마워">❤️ 고마워</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="💊" data-text="잘 챙겼어">${ico('pill', 18)} 잘 챙겼어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="😊" data-text="컨디션 좋아">${ico('smile', 18)} 컨디션 좋아</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🍚" data-text="밥 꼭 먹어">${ico('rice', 18)} 밥 꼭 먹어</button>
+              <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="❤️" data-text="고마워">${ico('heart', 18)} 고마워</button>
             </div>
             <div class="sent-log">
               ${recentReplies.map(m => `
@@ -1785,7 +1892,7 @@
 
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">💊 오늘의 약 · 영양제</h2>
+              <h2 class="card-title">${ico('pill', 20)} 오늘의 약 · 영양제</h2>
               <button type="button" class="mini-add-btn" data-action="open-add-med">+ 약 추가</button>
             </div>
             <div class="item-list">${medsHtml}</div>
@@ -1793,7 +1900,7 @@
 
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">🌿 오늘의 건강 루틴</h2>
+              <h2 class="card-title">${ico('sprout', 20)} 오늘의 건강 루틴</h2>
               <button type="button" class="mini-add-btn" data-action="open-add-routine">+ 루틴 추가</button>
             </div>
             <div class="item-list">${routinesHtml}</div>
@@ -1811,7 +1918,11 @@
           const firstDay = new Date(year, month, 1).getDay();
           const lastDate = new Date(year, month + 1, 0).getDate();
           const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-          const eventDates = new Set(state.events.map(e => e.date));
+          const eventsByDate = {};
+          state.events.forEach(ev => {
+            if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+            eventsByDate[ev.date].push(ev);
+          });
           const doneDates = new Set(state.completedDates);
 
           let cells = weekdays.map(w => `<div class="cal-weekday">${w}</div>`).join('');
@@ -1820,12 +1931,13 @@
             const dk = year + '-' + pad2(month + 1) + '-' + pad2(d);
             const isToday = dk === todayKey;
             const isSel = dk === state.selectedDate;
+            const dayEvents = eventsByDate[dk] || [];
+            const dayIcons = Array.from(new Set(dayEvents.map(ev => getEventCategoryMeta(ev.category, ev.title).svgKey))).slice(0, 2).map(k => ico(k, 14));
             cells += `
               <button type="button" class="cal-day ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-action="select-date" data-date="${dk}">
                 <span>${d}</span>
-                <span class="cal-dots">
-                  ${doneDates.has(dk) ? '<span class="cal-dot-green"></span>' : ''}
-                  ${eventDates.has(dk) ? '<span class="cal-dot-red"></span>' : ''}
+                <span class="cal-icons">
+                  ${dayIcons.length ? dayIcons.join('') : (doneDates.has(dk) ? '<span class="cal-dot-green"></span>' : '')}
                 </span>
               </button>
             `;
@@ -1843,29 +1955,39 @@
                 <button type="button" class="cal-nav-btn" data-action="cal-next" aria-label="다음 달">›</button>
               </div>
               <div class="cal-grid">${cells}</div>
-              <div style="display:flex;gap:14px;justify-content:center;margin-top:12px;font-size:12px;color:var(--text-muted);">
-                <span><span class="cal-dot-green" style="display:inline-block;margin-right:4px;"></span>루틴 달성</span>
-                <span><span class="cal-dot-red" style="display:inline-block;margin-right:4px;"></span>병원·일정</span>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px;font-size:11.5px;color:var(--text-muted);">
+                <span style="display:inline-flex;align-items:center;gap:3px;"><span class="cal-dot-green"></span>루틴 달성</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('hospital', 14)} 병원</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('pill', 14)} 약국·약</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('exercise', 14)} 운동</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('friends', 14)} 친구</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;">${ico('family', 14)} 가족</span>
               </div>
             </section>
 
             <section class="card">
               <div class="card-header">
-                <h2 class="card-title">📌 ${selLabel} 기록</h2>
+                <h2 class="card-title">${ico('pin', 19)} ${selLabel} 기록</h2>
                 <button type="button" class="mini-add-btn" data-action="open-add-event" data-date="${state.selectedDate}">+ 이 날 일정 추가</button>
               </div>
-              ${selEvents.length ? selEvents.map(ev => `
-                <div class="list-row" style="margin-bottom:8px;background:#FFF5F5;border-color:#FECDD3;">
-                  <div class="row-left">
-                    <div class="row-icon" style="background:#FFE4E6;">🏥</div>
-                    <div class="row-text">
-                      <div class="row-title">${escapeHtml(ev.title)}</div>
-                      <div class="row-sub">${escapeHtml(ev.time)} · ${escapeHtml(ev.place || ev.category)}</div>
+              ${selEvents.length ? selEvents.map(ev => {
+                const meta = getEventCategoryMeta(ev.category, ev.title);
+                return `
+                  <div class="list-row" style="margin-bottom:8px;background:${meta.cardBg};border-color:${meta.border};">
+                    <div class="row-left">
+                      <div class="row-icon" style="background:${meta.bg};">${ico(meta.svgKey, 22)}</div>
+                      <div class="row-text">
+                        <div class="row-meta-top">
+                          <span class="pill-badge" style="padding:2px 8px;font-size:11px;background:${meta.bg};color:${meta.color};">${escapeHtml(meta.label)}</span>
+                        </div>
+                        <div class="row-title">${escapeHtml(ev.title)}</div>
+                        <div class="row-sub">${escapeHtml(ev.time)}${ev.place ? ' · ' + escapeHtml(ev.place) : ''}</div>
+                      </div>
                     </div>
+                    <button type="button" class="mini-add-btn" data-action="delete-event" data-id="${ev.id}">삭제</button>
                   </div>
-                  <button type="button" class="mini-add-btn" data-action="delete-event" data-id="${ev.id}">삭제</button>
-                </div>
-              `).join('') : `<p class="card-sub" style="margin-bottom:10px;">등록된 병원·일정이 없어요.</p>`}
+                `;
+              }).join('') : `<p class="card-sub" style="margin-bottom:10px;">등록된 일정이 없어요. 병원·약국·운동·약속을 추가해 보세요.</p>`}
 
               ${state.selectedDate === todayKey ? `
                 <div style="margin-top:10px;padding-top:10px;border-top:1px solid #F2F4F6;">
@@ -1916,11 +2038,11 @@
 
           <div class="stats-grid">
             <div class="stat-box">
-              <div class="stat-label">🔥 연속 달성</div>
+              <div class="stat-label" style="display:flex;align-items:center;gap:5px;">${ico('flame', 16)} 연속 달성</div>
               <div class="stat-value">${state.streakDays}일</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">📈 이번 달 달성률</div>
+              <div class="stat-label" style="display:flex;align-items:center;gap:5px;">${ico('chart', 16)} 이번 달 달성률</div>
               <div class="stat-value">${state.monthlyRate}%</div>
             </div>
           </div>
@@ -2068,8 +2190,8 @@
                 <div style="font-size:12.5px;color:var(--text-secondary);">경험치 ${state.garden.xp} / ${lvlInfo.needXp} XP</div>
               </div>
               <div class="resource-chips">
-                <span class="res-chip">💧 ${state.garden.drops}</span>
-                <span class="res-chip sun">☀️ ${state.garden.sun}</span>
+                <span class="res-chip">${ico('water', 16)} ${state.garden.drops}</span>
+                <span class="res-chip sun">${ico('sun', 16)} ${state.garden.sun}</span>
                 <button type="button" class="mini-add-btn" data-action="bonus-drops">+ 체험용 +3</button>
               </div>
             </div>
@@ -2078,9 +2200,9 @@
             </div>
 
             <div class="garden-tools-row">
-              <button type="button" class="garden-tool-btn" data-action="auto-arrange">✨ 자동 배치</button>
-              <button type="button" class="garden-tool-btn" data-action="open-album">📖 정원 앨범 (${state.garden.rareUnlocked.length})</button>
-              <button type="button" class="garden-tool-btn" data-action="demo-7days">🌸 7일 연속 체험</button>
+              <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="auto-arrange">${ico('sparkle', 16)} 자동 배치</button>
+              <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="open-album">${ico('book', 16)} 정원 앨범 (${state.garden.rareUnlocked.length})</button>
+              <button type="button" class="garden-tool-btn" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;" data-action="demo-7days">${ico('flower', 16)} 7일 연속 체험</button>
             </div>
 
             <div class="theme-pills">
@@ -2121,17 +2243,20 @@
             </div>
           </section>
 
-          ${upcoming ? `
-            <section class="card" style="background:#FFF8F8;border-color:#FECDD3;">
-              <div class="hospital-tag">🏥 다가오는 병원 일정 (${getDdayLabel(upcoming.date)})</div>
-              <div style="font-size:calc(16px * var(--fs-scale));font-weight:800;margin:4px 0 12px;">
-                ${upcoming.date.replace(/-/g, '.')} ${escapeHtml(upcoming.time)} · ${escapeHtml(upcoming.place || upcoming.title)}
-              </div>
-              <button type="button" class="full-submit-btn" style="background:var(--coral);" data-action="family-send-msg" data-emoji="🏥" data-text="병원 잘 다녀오세요! 끝나고 연락주세요">
-                💌 ‘잘 다녀오세요’ 이모티콘 보내기
-              </button>
-            </section>
-          ` : ''}
+          ${upcoming ? (() => {
+            const fm = getEventCategoryMeta(upcoming.category, upcoming.title);
+            return `
+              <section class="card" style="background:${fm.cardBg};border-color:${fm.border};">
+                <div class="hospital-tag" style="color:${fm.color};">${ico(fm.svgKey, 16)} 다가오는 ${escapeHtml(fm.label)} 일정 (${getDdayLabel(upcoming.date)})</div>
+                <div style="font-size:calc(16px * var(--fs-scale));font-weight:800;margin:4px 0 12px;">
+                  ${upcoming.date.replace(/-/g, '.')} ${escapeHtml(upcoming.time)} · ${escapeHtml(upcoming.place || upcoming.title)}
+                </div>
+                <button type="button" class="full-submit-btn" style="background:${fm.color};" data-action="family-send-msg" data-emoji="${fm.icon}" data-text="일정 잘 다녀오세요! 끝나고 연락주세요">
+                  💌 ‘잘 다녀오세요’ 이모티콘 보내기
+                </button>
+              </section>
+            `;
+          })() : ''}
 
           <section class="card">
             <h2 class="card-title" style="margin-bottom:10px;">👋 나도 잘 지내요 (내 상태 공유)</h2>
@@ -2151,14 +2276,14 @@
 
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">💊 실시간 복약 안심 현황</h2>
+              <h2 class="card-title">${ico('pill', 20)} 실시간 복약 안심 현황</h2>
               <span class="pill-badge pill-emerald">오늘 복약 ${medDone} / ${state.meds.length}</span>
             </div>
             <div class="item-list">
               ${state.meds.map(m => `
                 <div class="list-row ${m.done ? 'done' : ''}">
                   <div class="row-left">
-                    <div class="row-icon" style="background:${m.done ? '#D1FAE5' : '#F3F4F6'};">💊</div>
+                    <div class="row-icon" style="background:${m.done ? '#D1FAE5' : '#F3F4F6'};">${ico('pill', 22)}</div>
                     <div class="row-text">
                       <div class="row-title">${escapeHtml(m.name)}</div>
                       <div class="row-sub">${escapeHtml(m.timing)} · ${m.daysLeft}일분 남음</div>
@@ -2171,7 +2296,7 @@
           </section>
 
           <section class="card">
-            <h2 class="card-title" style="margin-bottom:10px;">💬 어머니가 보내신 최근 답장</h2>
+            <h2 class="card-title" style="margin-bottom:10px;">${ico('heartMail', 20)} 어머니가 보내신 최근 답장</h2>
             ${parentMsgs.length ? `
               <div class="item-list">
                 ${parentMsgs.map(m => `
@@ -2354,8 +2479,24 @@
       }
 
       function openAddEventModal(defaultDate) {
-        openModal('병원 · 일정 추가', `
+        let selectedCat = '병원';
+        let userPickedCat = false;
+        const catChipsHtml = EVENT_CATEGORIES.map(c => `
+          <button type="button" class="chip-option ${c.id === selectedCat ? 'active' : ''}" style="display:inline-flex;align-items:center;gap:5px;" data-cat="${c.id}">
+            ${ico(c.svgKey, 16)} ${c.label}
+          </button>
+        `).join('');
+
+        openModal('건강 달력 일정 추가', `
           <form id="addEventForm">
+            <div class="form-group">
+              <label class="form-label">일정 종류 (달력 아이콘 자동 표시)</label>
+              <div id="evCatChips" class="chip-select-row">${catChipsHtml}</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evTitleInput">일정 이름</label>
+              <input id="evTitleInput" class="form-input" type="text" placeholder="예: 혈압약 타기, 공원 산책, 친구 점심 약속" required />
+            </div>
             <div class="form-group">
               <label class="form-label" for="evDateInput">날짜</label>
               <input id="evDateInput" class="form-input" type="date" value="${defaultDate || state.selectedDate}" required />
@@ -2365,16 +2506,36 @@
               <input id="evTimeInput" class="form-input" type="text" value="오전 10:00" placeholder="예: 오전 10:30" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="evTitleInput">일정 이름</label>
-              <input id="evTitleInput" class="form-input" type="text" placeholder="예: 정형외과 물리치료" required />
+              <label class="form-label" for="evPlaceInput">장소 (선택)</label>
+              <input id="evPlaceInput" class="form-input" type="text" placeholder="예: 서울바른내과, 온누리약국, 공원" />
             </div>
-            <div class="form-group">
-              <label class="form-label" for="evPlaceInput">병원 / 장소</label>
-              <input id="evPlaceInput" class="form-input" type="text" placeholder="예: 서울바른내과" />
-            </div>
-            <button type="submit" class="full-submit-btn">일정 저장하기</button>
+            <button type="submit" class="full-submit-btn">달력에 등록하기</button>
           </form>
         `);
+
+        function syncCatChips() {
+          document.querySelectorAll('#evCatChips .chip-option').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.cat === selectedCat);
+          });
+        }
+
+        document.querySelectorAll('#evCatChips .chip-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedCat = btn.dataset.cat;
+            userPickedCat = true;
+            syncCatChips();
+          });
+        });
+
+        document.getElementById('evTitleInput').addEventListener('input', function (e) {
+          if (userPickedCat) return;
+          const detected = detectEventCategory(e.target.value);
+          if (detected && detected.id !== '기타 일정') {
+            selectedCat = detected.id;
+            syncCatChips();
+          }
+        });
+
         document.getElementById('addEventForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const date = document.getElementById('evDateInput').value;
@@ -2382,11 +2543,12 @@
           const title = document.getElementById('evTitleInput').value.trim();
           const place = document.getElementById('evPlaceInput').value.trim();
           if (!date || !title) return;
-          state.events.push({ id: 'ev_' + Date.now(), date, time, title, place, category: '병원' });
+          const meta = getEventCategoryMeta(selectedCat, title);
+          state.events.push({ id: 'ev_' + Date.now(), date, time, title, place, category: meta.id });
           state.selectedDate = date;
           closeModal();
           render();
-          showToast('🏥 일정을 달력에 등록했어요.');
+          showToast(meta.icon + ' ' + meta.label + ' 일정을 달력에 등록했어요.');
         });
       }
 
