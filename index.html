@@ -460,7 +460,7 @@
       align-items: center;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: calc(12px * var(--fs-scale));
+      font-size: calc(12.5px * var(--fs-scale));
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
@@ -534,11 +534,11 @@
 
     /* Family Message Card */
     .family-bubble {
-      background: linear-gradient(135deg, #F0F7FF 0%, #F8FAFC 100%);
-      border: 1px solid #DBEAFE;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
 
     .family-top {
@@ -546,7 +546,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .family-sender {
@@ -560,31 +561,43 @@
     .family-msg-text {
       font-size: calc(15px * var(--fs-scale));
       font-weight: 700;
+      line-height: 1.55;
       color: var(--text-primary);
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 8px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .family-msg-text span:last-child,
+    .msg-card-body span:last-child {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-line;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: pretty;
     }
 
     .reply-label {
-      font-size: calc(12px * var(--fs-scale));
+      font-size: calc(13px * var(--fs-scale));
       font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+      color: var(--text-secondary);
+      margin-bottom: 9px;
     }
 
     .quick-reply-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
     .quick-reply-btn {
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: #fff;
       border-radius: 14px;
       padding: 12px 10px;
-      min-height: 46px;
+      min-height: 48px;
       font-size: calc(14px * var(--fs-scale));
       font-weight: 700;
       color: var(--text-primary);
@@ -594,6 +607,79 @@
       gap: 6px;
       cursor: pointer;
       transition: all 0.14s ease;
+    }
+
+    .msg-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .msg-card {
+      border-radius: 16px;
+      padding: 13px 14px;
+      border: 1.5px solid #E5E8EB;
+      background: #FAFBFC;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .msg-card.from-family {
+      background: #F0F7FF;
+      border-color: #BFDBFE;
+    }
+
+    .msg-card.from-parent {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+
+    .msg-card.from-nag {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+    }
+
+    .msg-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .msg-card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .msg-ctx-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: calc(12px * var(--fs-scale));
+      font-weight: 800;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .msg-card-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: calc(15px * var(--fs-scale));
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text-primary);
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     .quick-reply-btn:active {
@@ -708,7 +794,7 @@
     }
 
     .row-sub {
-      font-size: calc(12.5px * var(--fs-scale));
+      font-size: calc(13px * var(--fs-scale));
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -1305,11 +1391,14 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      padding: 8px 12px calc(10px + var(--safe-bottom));
+      padding: 8px 10px calc(10px + var(--safe-bottom));
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
       z-index: 45;
+    }
+    .bottom-nav.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
     }
 
     @media (max-width: 520px) {
@@ -1415,8 +1504,10 @@
       border-radius: 16px;
       font-size: calc(14.5px * var(--fs-scale));
       font-weight: 700;
-      line-height: 1.45;
+      line-height: 1.5;
       word-break: keep-all;
+      text-wrap: balance;
+      white-space: pre-line;
       text-align: center;
       box-shadow: var(--shadow-float);
       z-index: 85;
@@ -1683,6 +1774,26 @@
           <span>내 정원</span>
         </button>
       </nav>
+
+      <!-- Bottom Navigation (Family mode) -->
+      <nav id="familyBottomNav" class="bottom-nav cols-4 hidden" aria-label="가족 리포트 하단 메뉴">
+        <button type="button" class="nav-btn active" data-fnav="summary">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5" fill="#ECFDF5" stroke="#059669" stroke-width="1.9"/><path d="m7.5 14.5 3-3 2.5 2 3.5-4" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>오늘 현황</span>
+        </button>
+        <button type="button" class="nav-btn" data-fnav="calendar">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="#EFF6FF" stroke="#3182F6" stroke-width="1.9"/><path d="M3.5 9.8h17M8 3.5v3M16 3.5v3" stroke="#3182F6" stroke-width="1.9" stroke-linecap="round"/><circle cx="9" cy="14" r="1.4" fill="#10B981"/><circle cx="15" cy="14" r="1.4" fill="#F04452"/></svg></span>
+          <span>일정 달력</span>
+        </button>
+        <button type="button" class="nav-btn" data-fnav="chat">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="3.5" fill="#EFF6FF" stroke="#3182F6" stroke-width="1.9"/><path d="M4.5 7.5 12 13l7.5-5.5" stroke="#3182F6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11.4c-.7-1.1-2.2-1.1-2.6 0-.4 1 .7 2 2.6 3.1 1.9-1.1 3-2.1 2.6-3.1-.4-1.1-1.9-1.1-2.6 0Z" fill="#F04452"/></svg></span>
+          <span>안부·소통</span>
+        </button>
+        <button type="button" class="nav-btn" data-fnav="garden">
+          <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7.2" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.7"/><circle cx="16.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.7"/><circle cx="14.8" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.7"/><circle cx="9.2" cy="15.8" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.7"/><circle cx="7.5" cy="10.5" r="3" fill="#FBCFE8" stroke="#DB2777" stroke-width="1.7"/><circle cx="12" cy="12" r="2.6" fill="#FDE68A" stroke="#D97706" stroke-width="1.6"/></svg></span>
+          <span>어머니 화단</span>
+        </button>
+      </nav>
     </div>
   </div>
 
@@ -1727,14 +1838,15 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'haru_garden_v2_state';
+      const STORAGE_KEY = 'haru_garden_v3_clean';
       const CODE_STORAGE_KEY = 'haru_garden_family_code';
       const ROLE_STORAGE_KEY = 'haru_garden_device_role';
       const SUPABASE_URL = 'https://wlxsosjqvjreaawietgr.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_nk-Yeft2FtiWxxS7qegMzg_LlOYP7Pe';
       const SHARED_KEYS = [
+        'lastActiveDate', 'dailyHistory', 'profile',
         'condition', 'familyStatus', 'messages', 'meds', 'routines',
-        'events', 'streakDays', 'monthlyRate', 'completedDates', 'photos', 'garden'
+        'events', 'cheeredEventIds', 'streakDays', 'monthlyRate', 'completedDates', 'photos', 'garden'
       ];
 
       const SVG_ICONS = {
@@ -1860,12 +1972,12 @@
       ];
 
       const HUMOR_NAGS = [
-        { id: 'warm', short: '🧣 내복·겉옷 단속', emoji: '🧣', text: '내복 입어라! 멋 부리다 감기 걸리면 엄마만 고생이다!' },
-        { id: 'meal', short: '🍚 밥심 잔소리', emoji: '🍚', text: '또 대충 때웠지? 밥심으로 살아야지, 국에 밥 말아 먹어!' },
-        { id: 'healthy', short: '🥦 배달 금지령', emoji: '🥦', text: '배달 그만 시켜! 풀 좀 씹고 몸에 좋은 영양제 챙겨!' },
-        { id: 'curfew', short: '🌙 신데렐라 통금', emoji: '🌙', text: '일찍 좀 다녀라! 신데렐라도 12시 전엔 들어간다!' },
-        { id: 'water', short: '💧 커피 압수·물 보급', emoji: '💧', text: '커피만 마시지 말고 맹물 좀 들이켜! 화분보다 네가 더 목마르다!' },
-        { id: 'sleep', short: '🛌 폰 압수·취침령', emoji: '🛌', text: '휴대폰 그만 보고 얼른 자! 내일 아침에 또 피곤하다 할 거지?' }
+        { id: 'warm', short: '🧣 내복·겉옷 단속', emoji: '🧣', text: '내복 입어라!\n멋 부리다 감기 걸리면 엄마만 고생이다!' },
+        { id: 'meal', short: '🍚 밥심 잔소리', emoji: '🍚', text: '또 대충 때웠지?\n밥심으로 살아야지, 국에 밥 말아 먹어!' },
+        { id: 'healthy', short: '🥦 배달 금지령', emoji: '🥦', text: '배달 그만 시켜!\n풀 좀 씹고 몸에 좋은 영양제 챙겨!' },
+        { id: 'curfew', short: '🌙 신데렐라 통금', emoji: '🌙', text: '일찍 좀 다녀라!\n신데렐라도 12시 전엔 들어간다!' },
+        { id: 'water', short: '💧 커피 압수·물 보급', emoji: '💧', text: '커피만 마시지 말고 맹물 좀 들이켜!\n화분보다 네가 더 목마르다!' },
+        { id: 'sleep', short: '🛌 폰 압수·취침령', emoji: '🛌', text: '휴대폰 그만 보고 얼른 자!\n내일 아침에 또 피곤하다 할 거지?' }
       ];
 
       const GARDEN_LEVELS = [
@@ -1901,27 +2013,25 @@
       }
 
       function createDefaultState() {
-        const completedDates = [];
-        for (let i = 1; i <= 6; i++) {
-          const d = new Date(todayObj.getFullYear(), todayObj.getMonth(), Math.max(1, todayObj.getDate() - i));
-          completedDates.push(formatDateKey(d));
-        }
         return {
+          lastActiveDate: todayKey,
+          dailyHistory: {},
+          profile: { parentName: '어머니', familyName: '딸 지영', family2Name: '아들 민수' },
           mode: 'parent',
           activeTab: 'today',
+          familyTab: 'summary',
           recordSubTab: 'calendar',
+          calendarOwnerFilter: 'mine',
           gardenSubTab: 'flowers',
           largeText: false,
-          unreadNotif: true,
-          condition: { status: '활기차요', time: '오전 8:30' },
-          familyStatus: { name: '딸 지영', status: '출근 완료', message: '안심돼요', emoji: '💚', time: '오전 9:10' },
-          messages: [
-            { id: 'm1', from: 'family', sender: '딸 지영', text: '안심돼요 · 오늘도 건강하게 보내세요', emoji: '💚', time: '오전 9:10' }
-          ],
+          unreadNotif: false,
+          condition: { status: '', time: '' },
+          familyStatus: { name: '딸 지영', status: '상태 미등록', message: '아직 오늘 도착한 안부가 없어요.', emoji: '💌', context: '일상 안부', time: '' },
+          messages: [],
           meds: [
-            { id: 'med1', timing: '기상 직후', name: '유산균', done: true, doneTime: '오전 7:40', daysLeft: 18 },
-            { id: 'med2', timing: '아침 식후', name: '아침 혈압약', done: false, doneTime: '', daysLeft: 5 },
-            { id: 'med3', timing: '저녁 식후', name: '저녁 오메가3', done: false, doneTime: '', daysLeft: 14 }
+            { id: 'med1', timing: '기상 직후', name: '유산균', done: false, doneTime: '', daysLeft: 30 },
+            { id: 'med2', timing: '아침 식후', name: '아침 혈압약', done: false, doneTime: '', daysLeft: 30 },
+            { id: 'med3', timing: '저녁 식후', name: '저녁 오메가3', done: false, doneTime: '', daysLeft: 30 }
           ],
           routines: [
             { id: 'r1', title: '공복 물 한 잔', category: '물 마시기', durationLabel: '1분', type: 'check', done: false, doneTime: '', note: '' },
@@ -1929,63 +2039,38 @@
             { id: 'r3', title: '10초 감사 일기', category: '음성 일기', durationLabel: '1분', type: 'voice', done: false, doneTime: '', note: '' },
             { id: 'r4', title: '오늘 하늘 사진 1장', category: '오늘의 사진', durationLabel: '1분', type: 'photo', done: false, doneTime: '', note: '' }
           ],
-          events: [
-            { id: 'ev1', date: addDaysKey(todayObj, 3), time: '오전 10:00', title: '내과 정기 진료', place: '서울바른내과', category: '병원' },
-            { id: 'ev2', date: addDaysKey(todayObj, 4), time: '오전 11:00', title: '혈압약 타러 가기', place: '행복온누리약국', category: '약국·약타기' },
-            { id: 'ev3', date: addDaysKey(todayObj, 6), time: '오후 12:30', title: '동창 친구들 점심 약속', place: '단골 한정식', category: '친구 약속' },
-            { id: 'ev4', date: addDaysKey(todayObj, 8), time: '오후 5:30', title: '딸네 가족 저녁 모임', place: '우리 집', category: '가족 모임' }
-          ],
+          events: [],
+          cheeredEventIds: {},
           selectedDate: todayKey,
           calendarYear: todayObj.getFullYear(),
           calendarMonth: todayObj.getMonth(),
-          streakDays: 18,
-          monthlyRate: 86,
-          completedDates: Array.from(new Set(completedDates)),
-          photos: [
-            {
-              id: 'p1',
-              dateLabel: '어제 오후 4:20',
-              title: '산책길에 만난 맑은 하늘',
-              memo: '바람이 선선해서 걷기 참 좋았어요.',
-              src: createSampleSvgPhoto('sky'),
-              familyLiked: true,
-              likes: 2,
-              warmCount: 1
-            },
-            {
-              id: 'p2',
-              dateLabel: '3일 전 오전 10:15',
-              title: '화단에 핀 노란 꽃',
-              memo: '햇살이 잘 들어서 기분이 환해졌어요.',
-              src: createSampleSvgPhoto('garden'),
-              familyLiked: true,
-              likes: 3,
-              warmCount: 2
-            }
-          ],
+          streakDays: 0,
+          monthlyRate: 0,
+          completedDates: [],
+          photos: [],
           garden: {
             level: 1,
-            xp: 45,
-            drops: 6,
-            sun: 40,
+            xp: 0,
+            drops: 3,
+            sun: 10,
             theme: 'morning',
             slots: [
-              { id: 's1', flowerId: 'sunflower', stage: 3, x: 105, y: 158 },
-              { id: 's2', flowerId: 'tulip', stage: 2, x: 185, y: 168 },
+              { id: 's1', flowerId: 'sunflower', stage: 1, x: 105, y: 158 },
+              { id: 's2', flowerId: 'tulip', stage: 1, x: 185, y: 168 },
               { id: 's3', flowerId: 'lavender', stage: 1, x: 265, y: 155 }
             ],
             ownedProps: [],
             rareUnlocked: [],
-            nagWaterCount: 3,
+            nagWaterCount: 1,
             weedActive: true,
             beeActive: false,
             goldenBoost: false,
             careDone: { water: false, nutrient: false, sun: false, pet: false },
-            footprintNote: '딸 지영이가 어제 몰래 잡초를 뽑고 갔어요!',
+            footprintNote: '',
             familyPots: [
-              { id: 'pot_mom', owner: '엄마 (나)', emoji: '🌷', status: '생기 가득', thirsty: false, lastNote: '오늘도 차근차근 잘 챙기고 있어요' },
-              { id: 'pot_daughter', owner: '딸 지영', emoji: '🌻', status: '야근 시들💦', thirsty: true, lastNote: '이틀째 바빠서 물이 부족해요!' },
-              { id: 'pot_son', owner: '아들 민수', emoji: '🍀', status: '배달 과다💦', thirsty: true, lastNote: '밥 잘 챙겨 먹었는지 잔소리 필요!' }
+              { id: 'pot_mom', owner: '어머니 (나)', emoji: '🌷', status: '오늘 시작 전', thirsty: false, lastNote: '오늘의 첫 루틴을 체크해 보세요' },
+              { id: 'pot_daughter', owner: '딸 지영', emoji: '🌻', status: '목말라요💦', thirsty: true, lastNote: '바빠서 물이 부족해요! 잔소리 물을 주세요' },
+              { id: 'pot_son', owner: '아들 민수', emoji: '🍀', status: '목말라요💦', thirsty: true, lastNote: '밥 잘 챙겨 먹었는지 잔소리 물을 주세요' }
             ]
           },
           notifications: {
@@ -2004,6 +2089,8 @@
           const parsed = JSON.parse(raw);
           const def = createDefaultState();
           return Object.assign({}, def, parsed, {
+            profile: Object.assign({}, def.profile, parsed.profile || {}),
+            dailyHistory: Object.assign({}, def.dailyHistory, parsed.dailyHistory || {}),
             garden: Object.assign({}, def.garden, parsed.garden || {}, {
               careDone: Object.assign({}, def.garden.careDone, (parsed.garden && parsed.garden.careDone) || {}),
               familyPots: (parsed.garden && Array.isArray(parsed.garden.familyPots) && parsed.garden.familyPots.length)
@@ -2025,6 +2112,8 @@
       let stretchInterval = null;
       let activeGardenFx = null;
       let gardenFxTimer = null;
+      let lastRepeatableKey = '';
+      let lastRepeatableAt = 0;
 
       let familyCode = '';
       let familyName = '우리 가족 정원';
@@ -2187,6 +2276,7 @@
       }
 
       function saveState(skipCloudPush) {
+        syncTodayToHistory();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -2242,6 +2332,93 @@
         return { done, total, pct };
       }
 
+      function syncTodayToHistory() {
+        if (!state.dailyHistory || typeof state.dailyHistory !== 'object') state.dailyHistory = {};
+        const { pct } = getProgressStats();
+        const medDone = state.meds.filter(m => m.done).length;
+        const routineDone = state.routines.filter(r => r.done).length;
+        state.dailyHistory[todayKey] = {
+          pct,
+          medDone,
+          medTotal: state.meds.length,
+          routineDone,
+          routineTotal: state.routines.length,
+          meds: state.meds.map(m => ({ name: m.name, timing: m.timing, done: m.done, doneTime: m.doneTime })),
+          routines: state.routines.map(r => ({ title: r.title, done: r.done, doneTime: r.doneTime }))
+        };
+        if (pct >= 50 && !state.completedDates.includes(todayKey)) {
+          state.completedDates.push(todayKey);
+        }
+        // Recompute real streak & monthly rate from dailyHistory
+        let streak = 0;
+        for (let i = 0; i < 60; i++) {
+          const dk = addDaysKey(todayObj, -i);
+          const rec = state.dailyHistory[dk];
+          if (rec && rec.pct > 0) {
+            streak += 1;
+          } else if (i === 0) {
+            continue; // today not started yet doesn't break yesterday's streak
+          } else {
+            break;
+          }
+        }
+        state.streakDays = streak;
+        const ymPrefix = todayObj.getFullYear() + '-' + pad2(todayObj.getMonth() + 1) + '-';
+        const monthRecs = Object.keys(state.dailyHistory)
+          .filter(k => k.startsWith(ymPrefix))
+          .map(k => state.dailyHistory[k].pct || 0);
+        if (monthRecs.length) {
+          state.monthlyRate = Math.round(monthRecs.reduce((a, b) => a + b, 0) / monthRecs.length);
+        }
+      }
+
+      function rolloverIfNewDay() {
+        if (!state.lastActiveDate) {
+          state.lastActiveDate = todayKey;
+          return;
+        }
+        if (state.lastActiveDate === todayKey) return;
+        // Archive previous active day before resetting today's checkboxes
+        if (!state.dailyHistory) state.dailyHistory = {};
+        const prev = getProgressStats();
+        state.dailyHistory[state.lastActiveDate] = {
+          pct: prev.pct,
+          medDone: state.meds.filter(m => m.done).length,
+          medTotal: state.meds.length,
+          routineDone: state.routines.filter(r => r.done).length,
+          routineTotal: state.routines.length,
+          meds: state.meds.map(m => ({ name: m.name, timing: m.timing, done: m.done, doneTime: m.doneTime })),
+          routines: state.routines.map(r => ({ title: r.title, done: r.done, doneTime: r.doneTime }))
+        };
+        // Reset daily items cleanly for the new day
+        state.meds.forEach(m => { m.done = false; m.doneTime = ''; });
+        state.routines.forEach(r => { r.done = false; r.doneTime = ''; r.note = ''; });
+        if (state.garden) {
+          state.garden.careDone = { water: false, nutrient: false, sun: false, pet: false };
+          state.garden.weedActive = true;
+          state.garden.beeActive = false;
+          state.garden.goldenBoost = false;
+        }
+        state.lastActiveDate = todayKey;
+        syncTodayToHistory();
+      }
+
+      function getLast7DaysHabitSeries() {
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const out = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate() - i);
+          const dk = formatDateKey(d);
+          const rec = (state.dailyHistory || {})[dk];
+          out.push({
+            label: i === 0 ? '오늘' : dayNames[d.getDay()],
+            pct: rec ? rec.pct : 0,
+            isToday: i === 0
+          });
+        }
+        return out;
+      }
+
       function addGardenReward(dropsAdd, sunAdd, xpAdd) {
         state.garden.drops += dropsAdd;
         state.garden.sun += sunAdd;
@@ -2269,10 +2446,14 @@
         }
       }
 
-      function getUpcomingEvent() {
+      function getUpcomingEvent(ownerType) {
         const sorted = state.events
           .slice()
-          .filter(ev => ev.date >= todayKey)
+          .filter(ev => {
+            if (ev.date < todayKey) return false;
+            if (!ownerType) return true;
+            return (ev.createdBy || 'parent') === ownerType;
+          })
           .sort((a, b) => a.date.localeCompare(b.date));
         return sorted[0] || null;
       }
@@ -2286,6 +2467,35 @@
         return Math.abs(diff) + '일 전';
       }
 
+      function inferMessageContext(m) {
+        if (m.context) return m.context;
+        if (String(m.sender || '').includes('잔소리')) return '🚿 잔소리 물뿌리개';
+        if (String(m.text || '').includes('일정') || String(m.text || '').includes('병원')) return '🏥 일정 응원';
+        return m.from === 'family' ? '💚 일상 안부' : '💬 간편 답장';
+      }
+
+      function renderMessageCard(m) {
+        const ctx = inferMessageContext(m);
+        const isNag = ctx.includes('잔소리') || String(m.sender || '').includes('잔소리');
+        const cls = isNag ? 'from-nag' : (m.from === 'family' ? 'from-family' : 'from-parent');
+        const who = m.sender || (m.from === 'family' ? '가족' : '어머니');
+        return `
+          <div class="msg-card ${cls}">
+            <div class="msg-card-head">
+              <div class="msg-card-meta">
+                <span class="msg-ctx-badge">${escapeHtml(ctx)}</span>
+                <strong style="font-size:calc(13.5px * var(--fs-scale));color:var(--text-secondary);">${escapeHtml(who)}</strong>
+              </div>
+              <span style="font-size:calc(12.5px * var(--fs-scale));color:var(--text-muted);font-weight:700;">${escapeHtml(m.time)}</span>
+            </div>
+            <div class="msg-card-body">
+              <span style="font-size:18px;line-height:1.25;flex-shrink:0;">${escapeHtml(m.emoji || '💬')}</span>
+              <span>${escapeHtml(m.text)}</span>
+            </div>
+          </div>
+        `;
+      }
+
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -2297,7 +2507,7 @@
       /* ===================== RENDERERS ===================== */
       function renderTodayTab() {
         const { done, total, pct } = getProgressStats();
-        const upcoming = getUpcomingEvent();
+        const upcoming = getUpcomingEvent('parent');
         const condFeedbackMap = {
           '활기차요': '오늘 기운이 참 좋으시네요! 가벼운 산책이나 물 한 잔으로 상쾌하게 이어가 보세요.',
           '무난해요': '차분하고 안정적인 하루네요. 평소 루틴만 천천히 챙기셔도 충분해요.',
@@ -2317,6 +2527,16 @@
                 <div class="hospital-title">${dLabel} ${escapeHtml(upcoming.time)} · ${escapeHtml(upcoming.place || upcoming.title)}</div>
               </div>
               <span class="pill-badge" style="background:${upMeta.bg};color:${upMeta.color};">${getDdayLabel(upcoming.date)}</span>
+            </section>
+          `;
+        } else {
+          hospitalHtml = `
+            <section class="card hospital-card" style="background:#FFFFFF;border-color:var(--border);">
+              <div class="hospital-info">
+                <div class="hospital-tag" style="color:var(--blue);">${ico('calendarMini', 16)} 다가오는 병원 · 약속 일정</div>
+                <div class="row-sub" style="margin-top:2px;">등록된 일정이 없어요. 달력에 일정을 남겨보세요.</div>
+              </div>
+              <button type="button" class="mini-add-btn" style="background:var(--blue-soft);color:var(--blue);" data-action="open-add-event" data-date="${todayKey}">+ 일정 추가</button>
             </section>
           `;
         }
@@ -2394,7 +2614,7 @@
           <section class="card">
             <div class="card-header">
               <h2 class="card-title">${ico('smile', 20)} 오늘의 컨디션</h2>
-              <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;">${escapeHtml(state.condition.time)} 기록</span>
+              <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;">${state.condition.time ? escapeHtml(state.condition.time) + ' 기록' : '아직 기록 전'}</span>
             </div>
             <div class="condition-grid">
               <button type="button" class="condition-btn ${state.condition.status === '활기차요' ? 'active-good' : ''}" data-action="set-condition" data-val="활기차요">
@@ -2410,7 +2630,7 @@
                 <span class="label">조금 피곤해요</span>
               </button>
             </div>
-            <div class="condition-feedback">${condFeedbackMap[state.condition.status]}</div>
+            <div class="condition-feedback">${condFeedbackMap[state.condition.status] || '오늘 컨디션을 눌러 기록하면 가족에게도 바로 전해져요.'}</div>
           </section>
 
           <section class="card">
@@ -2420,11 +2640,14 @@
             </div>
             <div class="family-bubble">
               <div class="family-top">
-                <span class="family-sender">${ico('family', 18)} ${escapeHtml(state.familyStatus.name)}</span>
-                <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(state.familyStatus.time)}</span>
+                <div class="msg-card-meta">
+                  <span class="msg-ctx-badge">${escapeHtml(state.familyStatus.context || '💚 일상 안부')}</span>
+                  <span class="family-sender">${ico('family', 18)} ${escapeHtml(state.familyStatus.name)}</span>
+                </div>
+                <span style="font-size:calc(13px * var(--fs-scale));color:var(--text-muted);font-weight:700;">${escapeHtml(state.familyStatus.time)}</span>
               </div>
               <div class="family-msg-text">
-                <span>${escapeHtml(state.familyStatus.emoji)}</span>
+                <span style="font-size:19px;line-height:1.25;flex-shrink:0;">${escapeHtml(state.familyStatus.emoji)}</span>
                 <span>${escapeHtml(state.familyStatus.message)}</span>
               </div>
             </div>
@@ -2439,20 +2662,19 @@
               <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="🌷" data-text="보고 싶구나">${ico('flower', 18)} 보고 싶어</button>
               <button type="button" class="quick-reply-btn" data-action="parent-reply" data-emoji="❤️" data-text="항상 고맙고 사랑해">${ico('heart', 18)} 고마워·사랑해</button>
             </div>
-            <div class="sent-log">
-              ${recentReplies.map(m => `
-                <div class="sent-log-item">
-                  <span><strong>${escapeHtml(m.sender)}</strong> · ${escapeHtml(m.emoji)} ${escapeHtml(m.text)}</span>
-                  <span style="color:var(--text-muted);font-size:11.5px;">${escapeHtml(m.time)}</span>
-                </div>
-              `).join('')}
+            <div class="msg-timeline">
+              <div class="reply-label" style="margin-bottom:2px;">최근 주고받은 안부</div>
+              ${recentReplies.length ? recentReplies.map(m => renderMessageCard(m)).join('') : '<p class="card-sub">아직 주고받은 안부가 없어요. 위 버튼으로 첫 안부를 보내보세요.</p>'}
             </div>
           </section>
 
           <section class="card">
             <div class="card-header">
               <h2 class="card-title">${ico('pill', 20)} 오늘의 약 · 영양제</h2>
-              <button type="button" class="mini-add-btn" data-action="open-add-med">+ 약 추가</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="mini-add-btn" data-action="open-manage-meds">관리</button>
+                <button type="button" class="mini-add-btn" data-action="open-add-med">+ 약 추가</button>
+              </div>
             </div>
             <div class="item-list">${medsHtml}</div>
           </section>
@@ -2460,7 +2682,10 @@
           <section class="card">
             <div class="card-header">
               <h2 class="card-title">${ico('sprout', 20)} 오늘의 건강 루틴</h2>
-              <button type="button" class="mini-add-btn" data-action="open-add-routine">+ 루틴 추가</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="mini-add-btn" data-action="open-manage-routines">관리</button>
+                <button type="button" class="mini-add-btn" data-action="open-add-routine">+ 루틴 추가</button>
+              </div>
             </div>
             <div class="item-list">${routinesHtml}</div>
           </section>
@@ -2469,6 +2694,11 @@
 
       function renderRecordTab() {
         const isCal = state.recordSubTab === 'calendar';
+        const calFilter = state.calendarOwnerFilter || 'mine';
+        const viewingOwner = calFilter === 'mine' ? state.mode : (state.mode === 'parent' ? 'family' : 'parent');
+        const isMyCalendar = viewingOwner === state.mode;
+        const pName = (state.profile && state.profile.parentName) || '어머니';
+        const fName = (state.profile && state.profile.familyName) || '가족';
         let bodyHtml = '';
 
         if (isCal) {
@@ -2477,8 +2707,9 @@
           const firstDay = new Date(year, month, 1).getDay();
           const lastDate = new Date(year, month + 1, 0).getDate();
           const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+          const filteredEvents = state.events.filter(ev => (ev.createdBy || 'parent') === viewingOwner);
           const eventsByDate = {};
-          state.events.forEach(ev => {
+          filteredEvents.forEach(ev => {
             if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
             eventsByDate[ev.date].push(ev);
           });
@@ -2502,11 +2733,20 @@
             `;
           }
 
-          const selEvents = state.events.filter(e => e.date === state.selectedDate);
+          const selEvents = filteredEvents.filter(e => e.date === state.selectedDate);
           const selParts = state.selectedDate.split('-');
           const selLabel = parseInt(selParts[1], 10) + '월 ' + parseInt(selParts[2], 10) + '일' + (state.selectedDate === todayKey ? ' (오늘)' : '');
 
           bodyHtml = `
+            <div class="sub-tabs" style="margin-bottom:2px;">
+              <button type="button" class="sub-tab-btn ${calFilter === 'mine' ? 'active' : ''}" data-action="cal-owner-filter" data-val="mine">
+                ${state.mode === 'parent' ? '내 일정 (' + escapeHtml(pName) + ')' : '내 일정 (' + escapeHtml(fName) + ')'}
+              </button>
+              <button type="button" class="sub-tab-btn ${calFilter === 'other' ? 'active' : ''}" data-action="cal-owner-filter" data-val="other">
+                ${state.mode === 'parent' ? escapeHtml(fName) + ' 일정 보기' : escapeHtml(pName) + ' 일정 보기'}
+              </button>
+            </div>
+
             <section class="card">
               <div class="cal-header">
                 <button type="button" class="cal-nav-btn" data-action="cal-prev" aria-label="이전 달">‹</button>
@@ -2526,11 +2766,14 @@
 
             <section class="card">
               <div class="card-header">
-                <h2 class="card-title">${ico('pin', 19)} ${selLabel} 기록</h2>
-                <button type="button" class="mini-add-btn" data-action="open-add-event" data-date="${state.selectedDate}">+ 이 날 일정 추가</button>
+                <h2 class="card-title">${ico('pin', 19)} ${selLabel} ${isMyCalendar ? '내 일정' : (viewingOwner === 'parent' ? escapeHtml(pName) + ' 일정' : escapeHtml(fName) + ' 일정')}</h2>
+                ${isMyCalendar ? `<button type="button" class="mini-add-btn" data-action="open-add-event" data-date="${state.selectedDate}">+ 이 날 일정 추가</button>` : `<span class="pill-badge" style="background:#F6F8FA;color:var(--text-muted);border:1px solid var(--border);">읽기 전용</span>`}
               </div>
               ${selEvents.length ? selEvents.map(ev => {
                 const meta = getEventCategoryMeta(ev.category, ev.title);
+                const owner = ev.createdBy || 'parent';
+                const canDelete = owner === state.mode;
+                const ownerLabel = owner === 'family' ? escapeHtml(fName) + ' 일정' : escapeHtml(pName) + ' 일정';
                 return `
                   <div class="list-row" style="margin-bottom:8px;background:${meta.cardBg};border-color:${meta.border};">
                     <div class="row-left">
@@ -2538,35 +2781,44 @@
                       <div class="row-text">
                         <div class="row-meta-top">
                           <span class="pill-badge" style="padding:2px 8px;font-size:11px;background:${meta.bg};color:${meta.color};">${escapeHtml(meta.label)}</span>
+                          <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${escapeHtml(ownerLabel)}</span>
                         </div>
                         <div class="row-title">${escapeHtml(ev.title)}</div>
                         <div class="row-sub">${escapeHtml(ev.time)}${ev.place ? ' · ' + escapeHtml(ev.place) : ''}</div>
                       </div>
                     </div>
-                    <button type="button" class="mini-add-btn" data-action="delete-event" data-id="${ev.id}">삭제</button>
+                    ${canDelete ? `<button type="button" class="mini-add-btn" data-action="delete-event" data-id="${ev.id}">삭제</button>` : `<span class="pill-badge" style="background:#FFFFFF;color:var(--text-muted);border:1px solid var(--border);font-size:11.5px;">읽기 전용</span>`}
                   </div>
                 `;
               }).join('') : `<p class="card-sub" style="margin-bottom:10px;">등록된 일정이 없어요. 병원·약국·운동·약속을 추가해 보세요.</p>`}
 
-              ${state.selectedDate === todayKey ? `
-                <div style="margin-top:10px;padding-top:10px;border-top:1px solid #F2F4F6;">
-                  <div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">오늘의 복약 기록</div>
-                  <div class="item-list">
-                    ${state.meds.map(m => `
-                      <div class="sent-log-item">
-                        <span>💊 ${escapeHtml(m.name)} (${escapeHtml(m.timing)})</span>
-                        <strong style="color:${m.done ? 'var(--emerald-dark)' : 'var(--text-muted)'};">${m.done ? escapeHtml(m.doneTime) + ' 완료' : '복용 전'}</strong>
-                      </div>
-                    `).join('')}
+              ${(() => {
+                const hist = (state.dailyHistory || {})[state.selectedDate];
+                const medRows = state.selectedDate === todayKey ? state.meds : (hist && hist.meds ? hist.meds : []);
+                if (!medRows.length) return '';
+                return `
+                  <div style="margin-top:10px;padding-top:10px;border-top:1px solid #F2F4F6;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <span style="font-size:13px;font-weight:700;color:var(--text-secondary);">${state.selectedDate === todayKey ? '오늘의 복약 기록' : selLabel + ' 복약 기록'}</span>
+                      ${hist ? `<span class="pill-badge pill-emerald" style="padding:2px 8px;font-size:11.5px;">달성 ${hist.pct}%</span>` : ''}
+                    </div>
+                    <div class="item-list">
+                      ${medRows.map(m => `
+                        <div class="sent-log-item">
+                          <span>💊 ${escapeHtml(m.name)} (${escapeHtml(m.timing)})</span>
+                          <strong style="color:${m.done ? 'var(--emerald-dark)' : 'var(--text-muted)'};">${m.done ? (escapeHtml(m.doneTime) || '완료') : '복용 전'}</strong>
+                        </div>
+                      `).join('')}
+                    </div>
                   </div>
-                </div>
-              ` : ''}
+                `;
+              })()}
             </section>
           `;
         } else {
           bodyHtml = `
             <div style="display:flex;flex-direction:column;gap:14px;">
-              ${state.photos.map(p => `
+              ${state.photos.length ? state.photos.map(p => `
                 <article class="photo-card">
                   <img class="photo-visual" src="${p.src}" alt="${escapeHtml(p.title)}" />
                   <div class="photo-body">
@@ -2582,7 +2834,7 @@
                     </div>
                   </div>
                 </article>
-              `).join('')}
+              `).join('') : '<section class="card" style="text-align:center;padding:28px 18px;"><p class="card-sub">아직 등록된 사진이 없어요.<br/>오른쪽 위 <strong>+ 사진 찍기</strong>로 오늘의 장면을 남겨보세요.</p></section>'}
             </div>
           `;
         }
@@ -2590,9 +2842,7 @@
         return `
           <div class="card-header" style="margin-bottom:0;">
             <h1 style="font-size:calc(20px * var(--fs-scale));font-weight:800;margin:0;">나의 기록</h1>
-            <button type="button" class="mini-add-btn" style="background:var(--emerald);color:#fff;" data-action="${isCal ? 'open-add-event' : 'open-add-photo'}">
-              ${isCal ? '+ 병원·일정 추가' : '+ 사진 찍기'}
-            </button>
+            ${isCal ? (isMyCalendar ? `<button type="button" class="mini-add-btn" style="background:var(--emerald);color:#fff;" data-action="open-add-event">+ 내 일정 추가</button>` : '') : `<button type="button" class="mini-add-btn" style="background:var(--emerald);color:#fff;" data-action="open-add-photo">+ 사진 찍기</button>`}
           </div>
 
           <div class="stats-grid">
@@ -2879,56 +3129,127 @@
         const medDone = state.meds.filter(m => m.done).length;
         const routineDone = state.routines.filter(r => r.done).length;
         const routinePct = state.routines.length ? Math.round((routineDone / state.routines.length) * 100) : 0;
-        const upcoming = getUpcomingEvent();
-        const parentMsgs = state.messages.filter(m => m.from === 'parent').slice(-3).reverse();
-        const weekLabels = ['월', '화', '수', '목', '금', '토', '오늘'];
-        const weekVals = [85, 100, 75, 100, 90, 80, Math.max(15, pct)];
+        const upcoming = getUpcomingEvent('parent');
+        const parentMsgs = state.messages.filter(m => m.from === 'parent').slice(-5).reverse();
+        const weekSeries = getLast7DaysHabitSeries();
+        const pName = (state.profile && state.profile.parentName) || '어머니';
         const routineIconMap = { check: 'water', timer: 'stretch', voice: 'mic', photo: 'camera' };
+        const ftab = state.familyTab || 'summary';
 
+        if (ftab === 'calendar') {
+          return renderRecordTab();
+        }
+
+        if (ftab === 'chat') {
+          return `
+            <section class="card">
+              <h2 class="card-title" style="margin-bottom:10px;">👋 나도 잘 지내요 (내 상태 공유)</h2>
+              <div class="theme-pills" style="margin-top:0;">
+                <button type="button" class="theme-pill ${state.familyStatus.status === '출근 완료' ? 'active' : ''}" data-action="family-set-status" data-val="출근 완료">💼 출근 완료</button>
+                <button type="button" class="theme-pill ${state.familyStatus.status === '맛점 중' ? 'active' : ''}" data-action="family-set-status" data-val="맛점 중">🍱 맛점 중</button>
+                <button type="button" class="theme-pill ${state.familyStatus.status === '퇴근했어요' ? 'active' : ''}" data-action="family-set-status" data-val="퇴근했어요">🏠 퇴근했어요</button>
+              </div>
+              <div class="reply-label" style="margin-top:12px;">어머니께 이모티콘으로 안부 보내기</div>
+              <div class="quick-reply-grid">
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💚" data-text="안심돼요">${ico('sprout', 18)} 안심돼요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🚶" data-text="산책 멋져요">${ico('exercise', 18)} 산책 멋져요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💧" data-text="물 꼭 드세요">${ico('water', 18)} 물 꼭 드세요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="☕" data-text="푹 쉬세요">${ico('friends', 18)} 푹 쉬세요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="👍" data-text="꾸준해서 최고예요">${ico('thumbsUp', 18)} 최고예요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="📅" data-text="이번 주말에 봬요">${ico('calendarMini', 18)} 주말에 봬요</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🌸" data-text="오늘도 파이팅!">${ico('flower', 18)} 오늘도 파이팅</button>
+                <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="❤️" data-text="항상 사랑해요">${ico('heart', 18)} 사랑해요</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <h2 class="card-title" style="margin-bottom:12px;">${ico('heartMail', 20)} 가족 소통 타임라인 (상황별)</h2>
+              ${state.messages.length ? `
+                <div class="item-list">
+                  ${state.messages.slice(-8).reverse().map(m => renderMessageCard(m)).join('')}
+                </div>
+              ` : `<p class="card-sub">아직 주고받은 안부가 없어요. 위 버튼으로 따뜻한 첫 안부를 보내보세요.</p>`}
+            </section>
+          `;
+        }
+
+        if (ftab === 'garden') {
+          const lvlInfo = GARDEN_LEVELS.find(l => l.level === state.garden.level) || GARDEN_LEVELS[GARDEN_LEVELS.length - 1];
+          const cd = state.garden.careDone || {};
+          const careCnt = ['water', 'nutrient', 'sun', 'pet'].filter(k => cd[k]).length;
+          return `
+            <section class="card" style="background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 100%);border-color:#BBF7D0;">
+              <div class="card-header">
+                <h2 class="card-title">${ico('flower', 20)} 어머니의 화단 구경하기</h2>
+                <span class="pill-badge pill-emerald">Lv.${lvlInfo.level} ${lvlInfo.name}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <span class="res-chip">${ico('water', 15)} ${state.garden.drops}</span>
+                <span class="res-chip sun">${ico('sun', 15)} ${state.garden.sun}</span>
+                <span class="pill-badge pill-blue">오늘 돌보기 ${careCnt}/4</span>
+              </div>
+              <div class="garden-canvas-wrap" style="margin-bottom:12px;">
+                ${renderGardenSvg()}
+                <div class="garden-hint">어머니가 가꾸고 계신 실시간 화단이에요</div>
+              </div>
+              <div class="family-pots-grid" style="margin-top:0;margin-bottom:12px;">
+                ${state.garden.familyPots.map(pot => `
+                  <div class="family-pot-card ${pot.thirsty ? 'thirsty' : 'happy'}" style="cursor:default;">
+                    <span style="font-size:24px;line-height:1;">${pot.emoji}</span>
+                    <strong style="font-size:calc(12.5px * var(--fs-scale));color:var(--text-primary);">${escapeHtml(pot.owner)}</strong>
+                    <span class="pot-bubble">${escapeHtml(pot.status)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <p class="card-sub" style="margin-bottom:10px;">몰래 잡초를 뽑거나 황금 거름을 뿌려두면, 어머니가 정원에 들어왔을 때 깜짝 발자국을 발견하세요.</p>
+              <div class="quick-reply-grid">
+                <button type="button" class="quick-reply-btn" style="${!state.garden.weedActive ? 'background:#ECFDF5;border-color:#A7F3D0;color:#065F46;' : ''}" data-action="family-help-weed">${ico('sprout', 18)} ${state.garden.weedActive ? '몰래 잡초 뽑기' : '✓ 잡초 뽑기 완료'}</button>
+                <button type="button" class="quick-reply-btn" style="${state.garden.goldenBoost ? 'background:#ECFDF5;border-color:#A7F3D0;color:#065F46;' : ''}" data-action="family-help-fertilizer">${ico('sparkle', 18)} ${state.garden.goldenBoost ? '✓ 황금 거름 완료' : '황금 거름 뿌리기'}</button>
+              </div>
+            </section>
+          `;
+        }
+
+        // Default: 'summary' (오늘 현황)
         return `
           <section class="card">
             <div class="date-label">${formatKoreanDate(todayObj)} 실시간 현황</div>
-            <h1 class="greeting-text" style="margin-bottom:10px;">어머니의 건강 리포트</h1>
+            <h1 class="greeting-text" style="margin-bottom:10px;">${escapeHtml(pName)}의 건강 리포트</h1>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="pill-badge pill-amber">오늘 컨디션: ${escapeHtml(state.condition.status)} (${escapeHtml(state.condition.time)})</span>
+              <span class="pill-badge pill-amber">오늘 컨디션: ${state.condition.status ? escapeHtml(state.condition.status) + ' (' + escapeHtml(state.condition.time) + ')' : '아직 기록 전'}</span>
               <span class="pill-badge pill-emerald">오늘 전체 달성 ${pct}%</span>
             </div>
           </section>
 
           ${upcoming ? (() => {
             const fm = getEventCategoryMeta(upcoming.category, upcoming.title);
+            const isSelfCreated = (upcoming.createdBy || 'parent') === 'family';
+            const sentTime = (state.cheeredEventIds || {})[upcoming.id];
+            let cheerArea = '';
+            if (isSelfCreated) {
+              cheerArea = `<div style="font-size:calc(13px * var(--fs-scale));color:var(--text-secondary);font-weight:700;">가족이 등록한 일정이에요</div>`;
+            } else if (sentTime) {
+              cheerArea = `<button type="button" class="full-submit-btn" style="background:#D1FAE5;color:#065F46;" data-action="family-send-msg" data-event-id="${upcoming.id}" data-emoji="${fm.icon}" data-text="잘 다녀오세요!">✓ 응원 보냈어요 (${escapeHtml(sentTime)})</button>`;
+            } else {
+              cheerArea = `<button type="button" class="full-submit-btn" style="background:${fm.color};" data-action="family-send-msg" data-event-id="${upcoming.id}" data-context="${fm.icon} 일정 응원" data-emoji="${fm.icon}" data-text="잘 다녀오세요!">💌 잘 다녀오세요 보내기</button>`;
+            }
             return `
               <section class="card" style="background:${fm.cardBg};border-color:${fm.border};">
                 <div class="hospital-tag" style="color:${fm.color};">${ico(fm.svgKey, 16)} 다가오는 ${escapeHtml(fm.label)} 일정 (${getDdayLabel(upcoming.date)})</div>
                 <div style="font-size:calc(16px * var(--fs-scale));font-weight:800;margin:4px 0 12px;">
                   ${upcoming.date.replace(/-/g, '.')} ${escapeHtml(upcoming.time)} · ${escapeHtml(upcoming.place || upcoming.title)}
                 </div>
-                <button type="button" class="full-submit-btn" style="background:${fm.color};" data-action="family-send-msg" data-emoji="${fm.icon}" data-text="일정 잘 다녀오세요! 끝나고 연락주세요">
-                  💌 ‘잘 다녀오세요’ 이모티콘 보내기
-                </button>
+                ${cheerArea}
               </section>
             `;
-          })() : ''}
-
-          <section class="card">
-            <h2 class="card-title" style="margin-bottom:10px;">👋 나도 잘 지내요 (내 상태 공유)</h2>
-            <div class="theme-pills" style="margin-top:0;">
-              <button type="button" class="theme-pill ${state.familyStatus.status === '출근 완료' ? 'active' : ''}" data-action="family-set-status" data-val="출근 완료">💼 출근 완료</button>
-              <button type="button" class="theme-pill ${state.familyStatus.status === '맛점 중' ? 'active' : ''}" data-action="family-set-status" data-val="맛점 중">🍱 맛점 중</button>
-              <button type="button" class="theme-pill ${state.familyStatus.status === '퇴근했어요' ? 'active' : ''}" data-action="family-set-status" data-val="퇴근했어요">🏠 퇴근했어요</button>
-            </div>
-            <div class="reply-label" style="margin-top:12px;">어머니께 이모티콘으로 안부 보내기</div>
-            <div class="quick-reply-grid">
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💚" data-text="안심돼요">${ico('sprout', 18)} 안심돼요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🚶" data-text="산책 멋져요">${ico('exercise', 18)} 산책 멋져요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="💧" data-text="물 꼭 드세요">${ico('water', 18)} 물 꼭 드세요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="☕" data-text="푹 쉬세요">${ico('friends', 18)} 푹 쉬세요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="👍" data-text="꾸준해서 최고예요">${ico('thumbsUp', 18)} 최고예요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="📅" data-text="이번 주말에 봬요">${ico('calendarMini', 18)} 주말에 봬요</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="🌸" data-text="오늘도 파이팅!">${ico('flower', 18)} 오늘도 파이팅</button>
-              <button type="button" class="quick-reply-btn" data-action="family-send-msg" data-emoji="❤️" data-text="항상 사랑해요">${ico('heart', 18)} 사랑해요</button>
-            </div>
-          </section>
+          })() : `
+            <section class="card hospital-card" style="background:#FFFFFF;border-color:var(--border);">
+              <div class="hospital-info">
+                <div class="hospital-tag" style="color:var(--blue);">${ico('calendarMini', 16)} 다가오는 ${escapeHtml(pName)} 일정</div>
+                <div class="row-sub" style="margin-top:2px;">아직 ${escapeHtml(pName)}가 등록한 일정이 없어요.</div>
+              </div>
+            </section>
+          `}
 
           <section class="card">
             <div class="card-header">
@@ -2961,12 +3282,12 @@
               <span class="pill-badge pill-blue">${ico('chart', 14)} 이번 달 평균 ${state.monthlyRate}%</span>
             </div>
             <div class="week-habit-grid">
-              ${weekLabels.map((lbl, idx) => `
+              ${weekSeries.map(item => `
                 <div class="week-day-col">
                   <div class="week-bar-track">
-                    <div class="week-bar-fill" style="height:${weekVals[idx]}%;opacity:${idx === 6 ? '1' : '0.78'};"></div>
+                    <div class="week-bar-fill" style="height:${Math.max(8, item.pct)}%;opacity:${item.isToday ? '1' : (item.pct > 0 ? '0.78' : '0.25')};"></div>
                   </div>
-                  <span class="week-day-lbl" style="${idx === 6 ? 'color:var(--emerald-dark);font-weight:800;' : ''}">${lbl}</span>
+                  <span class="week-day-lbl" style="${item.isToday ? 'color:var(--emerald-dark);font-weight:800;' : ''}">${item.label}</span>
                 </div>
               `).join('')}
             </div>
@@ -2985,32 +3306,6 @@
               `).join('')}
             </div>
           </section>
-
-          <section class="card" style="background:linear-gradient(135deg,#F0FDF4 0%,#FFFFFF 100%);border-color:#BBF7D0;">
-            <div class="card-header">
-              <h2 class="card-title">${ico('sprout', 20)} 어머니 화단 몰래 도와드리기</h2>
-              <span class="pill-badge pill-emerald">👣 발자국 남기기</span>
-            </div>
-            <p class="card-sub" style="margin-bottom:12px;">몰래 잡초를 뽑거나 황금 거름을 뿌려두면, 어머니가 정원에 들어왔을 때 깜짝 발자국을 발견하세요.</p>
-            <div class="quick-reply-grid">
-              <button type="button" class="quick-reply-btn" data-action="family-help-weed">${ico('sprout', 18)} 몰래 잡초 뽑기</button>
-              <button type="button" class="quick-reply-btn" data-action="family-help-fertilizer">${ico('sparkle', 18)} 황금 거름 뿌리기</button>
-            </div>
-          </section>
-
-          <section class="card">
-            <h2 class="card-title" style="margin-bottom:10px;">${ico('heartMail', 20)} 어머니가 보내신 답장 · 잔소리</h2>
-            ${parentMsgs.length ? `
-              <div class="item-list">
-                ${parentMsgs.map(m => `
-                  <div class="sent-log-item">
-                    <span><strong>어머니</strong> · ${escapeHtml(m.emoji)} ${escapeHtml(m.text)}</span>
-                    <span style="color:var(--text-muted);font-size:11.5px;">${escapeHtml(m.time)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            ` : `<p class="card-sub">아직 오늘 도착한 답장이 없어요. 부모님 앱에서 간편 답장을 보내면 여기에 바로 표시됩니다.</p>`}
-          </section>
         `;
       }
 
@@ -3028,18 +3323,26 @@
         const headerTitle = document.getElementById('headerTitle');
         const main = document.getElementById('mainContent');
         const bottomNav = document.getElementById('bottomNav');
+        const familyBottomNav = document.getElementById('familyBottomNav');
 
         if (state.mode === 'family') {
-          headerTitle.textContent = '하루정원 · 가족';
+          const fTitleMap = { summary: '하루정원 · 현황', calendar: '하루정원 · 달력', chat: '하루정원 · 안부', garden: '하루정원 · 화단' };
+          const curFTab = state.familyTab || 'summary';
+          headerTitle.textContent = fTitleMap[curFTab] || '하루정원 · 가족';
           bottomNav.classList.add('hidden');
-          main.classList.add('family-mode');
+          familyBottomNav.classList.remove('hidden');
+          main.classList.remove('family-mode');
+          document.querySelectorAll('#familyBottomNav .nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.fnav === curFTab);
+          });
           main.innerHTML = renderFamilyMode();
         } else {
           const titleMap = { today: '하루정원', record: '하루정원 · 기록', garden: '하루정원 · 정원' };
           headerTitle.textContent = titleMap[state.activeTab] || '하루정원';
+          familyBottomNav.classList.add('hidden');
           bottomNav.classList.remove('hidden');
           main.classList.remove('family-mode');
-          document.querySelectorAll('.nav-btn').forEach(btn => {
+          document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.nav === state.activeTab);
           });
           if (state.activeTab === 'today') main.innerHTML = renderTodayTab();
@@ -3105,6 +3408,9 @@
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid #F2F4F6;display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="mini-add-btn" style="width:100%;" data-action="open-profile-modal">
+              👨‍👩‍👧 가족 이름 · 호칭 설정 (${escapeHtml((state.profile && state.profile.parentName) || '어머니')} · ${escapeHtml((state.profile && state.profile.familyName) || '딸 지영')})
+            </button>
             <button type="button" class="mini-add-btn" style="width:100%;" data-action="switch-device-role">
               🔄 이 기기 역할 변경 (현재: ${state.mode === 'family' ? '가족 리포트' : '부모님 앱'} → ${state.mode === 'family' ? '부모님 앱' : '가족 리포트'})
             </button>
@@ -3112,6 +3418,78 @@
               <button type="button" class="mini-add-btn" style="flex:1;" data-action="export-backup">💾 기록 백업(복사)</button>
               <button type="button" class="mini-add-btn" style="flex:1;color:var(--coral);" data-action="reset-demo">↺ 체험 초기화</button>
             </div>
+          </div>
+        `);
+      }
+
+      function openProfileModal() {
+        const p = state.profile || { parentName: '어머니', familyName: '딸 지영', family2Name: '아들 민수' };
+        openModal('👨‍👩‍👧 가족 이름 · 호칭 설정', `
+          <form id="profileForm">
+            <div class="form-group">
+              <label class="form-label" for="profParentInput">부모님 호칭</label>
+              <input id="profParentInput" class="form-input" type="text" value="${escapeHtml(p.parentName)}" placeholder="예: 어머니, 아버지, 엄마" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profFam1Input">가족 1 이름 (대표 보호자)</label>
+              <input id="profFam1Input" class="form-input" type="text" value="${escapeHtml(p.familyName)}" placeholder="예: 딸 지영" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profFam2Input">가족 2 이름 (화분 가족)</label>
+              <input id="profFam2Input" class="form-input" type="text" value="${escapeHtml(p.family2Name)}" placeholder="예: 아들 민수" />
+            </div>
+            <button type="submit" class="full-submit-btn">저장하기</button>
+          </form>
+        `);
+        document.getElementById('profileForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const pn = document.getElementById('profParentInput').value.trim() || '어머니';
+          const f1 = document.getElementById('profFam1Input').value.trim() || '딸 지영';
+          const f2 = document.getElementById('profFam2Input').value.trim() || '아들 민수';
+          state.profile = { parentName: pn, familyName: f1, family2Name: f2 };
+          state.familyStatus.name = f1;
+          if (state.garden && Array.isArray(state.garden.familyPots)) {
+            if (state.garden.familyPots[0]) state.garden.familyPots[0].owner = pn + ' (나)';
+            if (state.garden.familyPots[1]) state.garden.familyPots[1].owner = f1;
+            if (state.garden.familyPots[2]) state.garden.familyPots[2].owner = f2;
+          }
+          closeModal();
+          render();
+          showToast('👨‍👩‍👧 가족 이름과 호칭을 저장했어요.');
+        });
+      }
+
+      function openManageMedsModal() {
+        openModal('💊 약 · 영양제 관리 (리필 · 삭제)', `
+          <div class="item-list">
+            ${state.meds.map(m => `
+              <div class="list-row">
+                <div class="row-text">
+                  <div class="row-title">${escapeHtml(m.name)}</div>
+                  <div class="row-sub">${escapeHtml(m.timing)} · 현재 ${m.daysLeft}일분 남음</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button type="button" class="mini-add-btn" style="background:var(--emerald-soft);color:var(--emerald-dark);" data-action="refill-med" data-id="${m.id}">+30일</button>
+                  <button type="button" class="mini-add-btn" style="color:var(--coral);" data-action="delete-med" data-id="${m.id}">삭제</button>
+                </div>
+              </div>
+            `).join('') || '<p class="card-sub">등록된 약이 없어요.</p>'}
+          </div>
+        `);
+      }
+
+      function openManageRoutinesModal() {
+        openModal('🌿 건강 루틴 관리', `
+          <div class="item-list">
+            ${state.routines.map(r => `
+              <div class="list-row">
+                <div class="row-text">
+                  <div class="row-title">${escapeHtml(r.title)}</div>
+                  <div class="row-sub">${escapeHtml(r.category)} · ${escapeHtml(r.durationLabel)}</div>
+                </div>
+                <button type="button" class="mini-add-btn" style="color:var(--coral);" data-action="delete-routine" data-id="${r.id}">삭제</button>
+              </div>
+            `).join('') || '<p class="card-sub">등록된 루틴이 없어요.</p>'}
           </div>
         `);
       }
@@ -3256,7 +3634,7 @@
           const place = document.getElementById('evPlaceInput').value.trim();
           if (!date || !title) return;
           const meta = getEventCategoryMeta(selectedCat, title);
-          state.events.push({ id: 'ev_' + Date.now(), date, time, title, place, category: meta.id });
+          state.events.push({ id: 'ev_' + Date.now(), date, time, title, place, category: meta.id, createdBy: state.mode });
           state.selectedDate = date;
           closeModal();
           render();
@@ -3443,6 +3821,10 @@
               <label class="form-label" for="newFamilyNameInput">1. 새 가족 정원 만들기</label>
               <input id="newFamilyNameInput" class="form-input" type="text" value="우리 가족 정원" placeholder="예: 엄마와 지영이네 정원" required />
             </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:12px;cursor:pointer;">
+              <input id="cleanStartCheckbox" type="checkbox" style="width:18px;height:18px;accent-color:var(--emerald);" />
+              <span>체험용 샘플 기록 없이 깨끗하게 시작하기</span>
+            </label>
             <button type="submit" class="full-submit-btn">🌱 새 가족 정원 만들고 코드 받기</button>
           </form>
 
@@ -3458,6 +3840,18 @@
         document.getElementById('createFamilyForm').addEventListener('submit', async function (e) {
           e.preventDefault();
           const nameVal = document.getElementById('newFamilyNameInput').value.trim() || '우리 가족 정원';
+          const cleanStart = document.getElementById('cleanStartCheckbox') && document.getElementById('cleanStartCheckbox').checked;
+          if (cleanStart) {
+            const curMode = state.mode;
+            const curLarge = state.largeText;
+            const curProfile = state.profile;
+            state = createDefaultState(true);
+            state.mode = curMode;
+            state.largeText = curLarge;
+            if (curProfile) state.profile = curProfile;
+            state.meds.forEach(m => { m.done = false; m.doneTime = ''; });
+            state.photos = [];
+          }
           const newCode = String(Math.floor(100000 + Math.random() * 900000));
           familyName = nameVal;
           familyCode = newCode;
@@ -3621,10 +4015,17 @@
         if (e.target.id === 'modalBackdrop') closeModal();
       });
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.nav;
-          render();
+          render(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      document.querySelectorAll('#familyBottomNav .nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.familyTab = btn.dataset.fnav;
+          render(true);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
@@ -3641,7 +4042,14 @@
         } else if (action === 'parent-reply') {
           const text = target.dataset.text;
           const emoji = target.dataset.emoji;
-          state.messages.push({ id: 'm_' + Date.now(), from: 'parent', sender: '어머니', text, emoji, time: formatNowTime() });
+          const rk = 'parent:' + text;
+          if (lastRepeatableKey === rk && Date.now() - lastRepeatableAt < 5000) {
+            showToast('방금 같은 답장을 보냈어요. 잠시 후 다시 보낼 수 있어요.');
+            return;
+          }
+          lastRepeatableKey = rk;
+          lastRepeatableAt = Date.now();
+          state.messages.push({ id: 'm_' + Date.now(), from: 'parent', sender: '어머니', context: '💬 간편 답장', text, emoji, time: formatNowTime() });
           addGardenReward(1, 3, 5);
           popFloatingHeart(emoji);
           checkRareUnlocks();
@@ -3681,6 +4089,29 @@
           else if (r.type === 'timer') openTimerModal(r);
           else if (r.type === 'voice') openVoiceDiaryModal(r);
           else if (r.type === 'photo') openPhotoModal(r.id);
+        } else if (action === 'open-profile-modal') {
+          openProfileModal();
+        } else if (action === 'open-manage-meds') {
+          openManageMedsModal();
+        } else if (action === 'open-manage-routines') {
+          openManageRoutinesModal();
+        } else if (action === 'refill-med') {
+          const med = state.meds.find(m => m.id === target.dataset.id);
+          if (!med) return;
+          med.daysLeft += 30;
+          render();
+          openManageMedsModal();
+          showToast('💊 ' + med.name + ' 30일분을 리필했어요! (총 ' + med.daysLeft + '일분)');
+        } else if (action === 'delete-med') {
+          state.meds = state.meds.filter(m => m.id !== target.dataset.id);
+          render();
+          openManageMedsModal();
+          showToast('약 항목을 삭제했어요.');
+        } else if (action === 'delete-routine') {
+          state.routines = state.routines.filter(r => r.id !== target.dataset.id);
+          render();
+          openManageRoutinesModal();
+          showToast('루틴 항목을 삭제했어요.');
         } else if (action === 'open-add-med') {
           openAddMedModal();
         } else if (action === 'open-add-routine') {
@@ -3688,14 +4119,24 @@
         } else if (action === 'open-add-event') {
           openAddEventModal(target.dataset.date);
         } else if (action === 'delete-event') {
-          state.events = state.events.filter(ev => ev.id !== target.dataset.id);
+          const ev = state.events.find(x => x.id === target.dataset.id);
+          if (!ev) return;
+          const owner = ev.createdBy || 'parent';
+          if (owner !== state.mode) {
+            showToast('본인이 등록한 일정만 삭제할 수 있어요.');
+            return;
+          }
+          state.events = state.events.filter(x => x.id !== target.dataset.id);
           render();
           showToast('일정을 삭제했어요.');
         } else if (action === 'open-add-photo') {
           openPhotoModal(null);
         } else if (action === 'record-subtab') {
           state.recordSubTab = target.dataset.val;
-          render();
+          render(true);
+        } else if (action === 'cal-owner-filter') {
+          state.calendarOwnerFilter = target.dataset.val;
+          render(true);
         } else if (action === 'cal-prev') {
           state.calendarMonth -= 1;
           if (state.calendarMonth < 0) { state.calendarMonth = 11; state.calendarYear -= 1; }
@@ -3787,6 +4228,11 @@
           const pot = state.garden.familyPots.find(p => p.id === target.dataset.pot);
           const nag = HUMOR_NAGS.find(n => n.id === target.dataset.nag);
           if (!pot || !nag) return;
+          if (!pot.thirsty) {
+            showToast('✓ ' + pot.owner + ' 화분은 이미 잔소리 물을 먹고 기운이 펄펄 나요!');
+            closeModal();
+            return;
+          }
           if (state.garden.nagWaterCount < 1) {
             showToast('잔소리 물뿌리개가 부족해요! 복약이나 운동을 완료하면 충전돼요.');
             return;
@@ -3798,9 +4244,10 @@
           state.messages.push({
             id: 'm_' + Date.now(),
             from: 'parent',
-            sender: '어머니 (잔소리 물뿌리개)',
+            sender: '어머니 → ' + pot.owner,
+            context: '🚿 잔소리 물뿌리개',
             emoji: nag.emoji,
-            text: '[' + pot.owner + '에게] ' + nag.text,
+            text: nag.text,
             time: formatNowTime()
           });
           addGardenReward(0, 6, 15);
@@ -3874,6 +4321,10 @@
           render();
           showToast('🐝 운동으로 찾아온 꿀벌이 꽃가루를 옮겨줬어요! 햇살 +10');
         } else if (action === 'family-help-weed') {
+          if (!state.garden.weedActive) {
+            showToast('✓ 어머니 화단의 잡초는 이미 깨끗하게 뽑혀 있어요.');
+            return;
+          }
           state.garden.weedActive = false;
           state.garden.footprintNote = state.familyStatus.name + '님이 몰래 어머니 화단의 잡초를 뽑고 갔어요! (' + formatNowTime() + ')';
           state.unreadNotif = true;
@@ -3882,6 +4333,10 @@
           render();
           showToast('🌿 어머니 화단 잡초를 몰래 뽑고 발자국을 남겼어요!');
         } else if (action === 'family-help-fertilizer') {
+          if (state.garden.goldenBoost) {
+            showToast('✓ 오늘 황금 거름은 이미 듬뿍 뿌려두었어요.');
+            return;
+          }
           state.garden.goldenBoost = true;
           state.garden.footprintNote = state.familyStatus.name + '님이 몰래 황금 거름을 뿌리고 도망갔어요! (' + formatNowTime() + ')';
           state.unreadNotif = true;
@@ -3929,6 +4384,10 @@
           render();
           showPushBanner('🌸', '7일 연속 달성 축하!', '희귀 꽃 [황금 벚꽃]이 정원 앨범에 개화했어요!');
         } else if (action === 'family-set-status') {
+          if (state.familyStatus.status === target.dataset.val) {
+            showToast('✓ 이미 ‘' + target.dataset.val + '’ 상태가 공유되어 있어요.');
+            return;
+          }
           state.familyStatus.status = target.dataset.val;
           state.familyStatus.time = formatNowTime();
           render();
@@ -3936,14 +4395,35 @@
         } else if (action === 'family-send-msg') {
           const emoji = target.dataset.emoji;
           const text = target.dataset.text;
+          const eventId = target.dataset.eventId || '';
+          const ctx = target.dataset.context || (eventId ? '🏥 일정 응원' : '💚 일상 안부');
+
+          if (eventId) {
+            if (!state.cheeredEventIds) state.cheeredEventIds = {};
+            if (state.cheeredEventIds[eventId]) {
+              showToast('✓ 이 일정의 ‘잘 다녀오세요’ 응원은 이미 보냈어요.');
+              return;
+            }
+            state.cheeredEventIds[eventId] = formatNowTime();
+          } else {
+            const rk = 'family:' + text;
+            if (lastRepeatableKey === rk && Date.now() - lastRepeatableAt < 5000) {
+              showToast('방금 같은 안부를 보냈어요. 잠시 후 다시 보낼 수 있어요.');
+              return;
+            }
+            lastRepeatableKey = rk;
+            lastRepeatableAt = Date.now();
+          }
+
           state.familyStatus.emoji = emoji;
           state.familyStatus.message = text;
+          state.familyStatus.context = ctx;
           state.familyStatus.time = formatNowTime();
           state.unreadNotif = true;
-          state.messages.push({ id: 'm_' + Date.now(), from: 'family', sender: state.familyStatus.name, text, emoji, time: formatNowTime() });
+          state.messages.push({ id: 'm_' + Date.now(), from: 'family', sender: state.familyStatus.name, context: ctx, text, emoji, time: formatNowTime() });
           popFloatingHeart(emoji);
           render();
-          showToast('💌 어머니 앱으로 안부를 보냈어요!');
+          showToast(eventId ? '💌 일정 응원을 보냈어요!' : '💌 어머니 앱으로 안부를 보냈어요!');
         } else if (action === 'toggle-large-text') {
           state.largeText = !state.largeText;
           render();
@@ -3994,6 +4474,7 @@
       document.getElementById('mainContent').addEventListener('click', handleActionClick);
       document.getElementById('modalBody').addEventListener('click', handleActionClick);
 
+      rolloverIfNewDay();
       cleanRoleParamFromUrl();
       render(true);
       if (!deviceRole) {
