@@ -1168,22 +1168,8 @@
         ta.remove();
       }
 
-      /* ===================== CLOUD SYNC (Supabase REST) ===================== */
-      function extractShared() {
-        const out = {};
-        SHARED_KEYS.forEach(k => { out[k] = state[k]; });
-        return out;
-      }
-
-      function applyShared(remote) {
-        if (!remote || typeof remote !== 'object') return;
-        const def = createDefaultState();
-        SHARED_KEYS.forEach(k => { if (remote[k] !== undefined) state[k] = remote[k]; });
-        state.pet = Object.assign({}, def.pet, state.pet || {});
-        state.challenge = Object.assign({}, def.challenge, state.challenge || {});
-        state.walk = Object.assign({}, def.walk, state.walk || {});
-        state.settings = Object.assign({}, def.settings, state.settings || {});
-      }
+      /* ===================== CLOUD SYNC (Normalized 9 Tables + Storage) ===================== */
+      let cloudConnected = false;
 
       async function sbFetch(path, options) {
         const opts = Object.assign({ method: 'GET' }, options || {});
@@ -1194,49 +1180,204 @@
         return ct.includes('application/json') ? res.json() : null;
       }
 
-      async function pushCloud() {
-        if (!familyId) return;
+      function sbUpsert(table, row) {
+        if (!familyId) return Promise.resolve();
+        return sbFetch('/rest/v1/' + table, {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(row)
+        }).then(() => { cloudConnected = true; }).catch(() => {});
+      }
+
+      function sbPatch(table, query, patch) {
+        if (!familyId) return Promise.resolve();
+        return sbFetch('/rest/v1/' + table + '?' + query, {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify(patch)
+        }).then(() => { cloudConnected = true; }).catch(() => {});
+      }
+
+      function sbDelete(table, query) {
+        if (!familyId) return Promise.resolve();
+        return sbFetch('/rest/v1/' + table + '?' + query, {
+          method: 'DELETE',
+          headers: { 'Prefer': 'return=minimal' }
+        }).then(() => { cloudConnected = true; }).catch(() => {});
+      }
+
+      async function sbUploadPhoto(blob, filename) {
+        if (!familyId || !blob) return null;
         try {
-          const nowIso = new Date().toISOString();
-          await sbFetch('/rest/v1/family_gardens', {
+          const objectPath = encodeURIComponent(familyId) + '/' + encodeURIComponent(filename);
+          const res = await fetch(SUPABASE_URL + '/storage/v1/object/baldojang-photos/' + objectPath, {
             method: 'POST',
-            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-            body: JSON.stringify({
-              invite_code: familyId,
-              family_name: state.parentTitle + '·' + state.childName + ' 발도장',
-              state_json: extractShared(),
-              updated_at: nowIso
-            })
+            headers: {
+              'apikey': SUPABASE_KEY,
+              'Content-Type': blob.type || 'image/jpeg',
+              'x-upsert': 'true'
+            },
+            body: blob
           });
-          lastCloudUpdatedAt = nowIso;
-        } catch (e) {}
+          if (!res.ok) return null;
+          return SUPABASE_URL + '/storage/v1/object/public/baldojang-photos/' + objectPath;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function syncFamilyRow() {
+        if (!familyId) return;
+        await sbUpsert('families', {
+          id: familyId,
+          parent_title: state.parentTitle,
+          child_name: state.childName,
+          pet_type: state.pet.type,
+          pet_name: state.pet.name,
+          start_date: state.startDate || todayKey,
+          child_status: state.childStatus.status || '출근 완료',
+          seen_date: state.seenByChild.date || '',
+          seen_time: state.seenByChild.time || '',
+          inactivity_hours: state.settings.inactivityHours || 24,
+          last_parent_activity_at: state.lastParentActivityAt || new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        });
+      }
+
+      async function syncChallengeRow() {
+        if (!familyId || !state.challenge) return;
+        const ch = state.challenge;
+        await sbUpsert('challenges', {
+          family_id: familyId,
+          title: ch.title,
+          reward: ch.reward,
+          period_days: ch.periodDays,
+          target_stamps: ch.targetStamps,
+          current_stamps: ch.currentStamps,
+          completed: !!ch.completed,
+          kept: !!ch.kept,
+          kept_photo_url: ch.keptPhoto || '',
+          updated_at: new Date().toISOString()
+        });
+      }
+
+      async function seedInitialFamilyInCloud() {
+        if (!familyId) return;
+        await syncFamilyRow();
+        await Promise.all([
+          ...state.meds.map(m => sbUpsert('medications', { id: m.id, family_id: familyId, name: m.name, timing: m.timing, schedule: m.schedule || '매일', days_left: m.daysLeft })),
+          ...state.routines.map(r => sbUpsert('routines', { id: r.id, family_id: familyId, title: r.title, category: r.category, type: r.type })),
+          syncChallengeRow()
+        ]);
       }
 
       async function pullCloud() {
         if (!familyId) return;
         try {
-          const rows = await sbFetch('/rest/v1/family_gardens?invite_code=eq.' + encodeURIComponent(familyId) + '&select=*');
-          if (!Array.isArray(rows) || !rows.length) return;
-          const row = rows[0];
-          if (row.updated_at && row.updated_at !== lastCloudUpdatedAt) {
-            lastCloudUpdatedAt = row.updated_at;
-            if (!document.getElementById('modalBackdrop').classList.contains('open')) {
-              applyShared(row.state_json);
-              rolloverIfNewDay();
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
-              render(true);
+          const fid = encodeURIComponent(familyId);
+          const [fams, meds, rts, logs, evs, msgs, chs, walks, phs] = await Promise.all([
+            sbFetch('/rest/v1/families?id=eq.' + fid + '&select=*'),
+            sbFetch('/rest/v1/medications?family_id=eq.' + fid + '&order=created_at.asc&select=*'),
+            sbFetch('/rest/v1/routines?family_id=eq.' + fid + '&order=created_at.asc&select=*'),
+            sbFetch('/rest/v1/daily_logs?family_id=eq.' + fid + '&order=created_at.asc&select=*'),
+            sbFetch('/rest/v1/hospital_events?family_id=eq.' + fid + '&order=event_date.asc&select=*'),
+            sbFetch('/rest/v1/messages?family_id=eq.' + fid + '&order=created_at.asc&select=*'),
+            sbFetch('/rest/v1/challenges?family_id=eq.' + fid + '&select=*'),
+            sbFetch('/rest/v1/walk_logs?family_id=eq.' + fid + '&order=created_at.asc&select=*'),
+            sbFetch('/rest/v1/photos?family_id=eq.' + fid + '&order=created_at.desc&select=*')
+          ]);
+
+          if (!Array.isArray(fams) || !fams.length) return;
+          cloudConnected = true;
+          const fam = fams[0];
+          const sig = JSON.stringify([fam.updated_at, meds.length, rts.length, logs.length, evs.length, msgs.length, chs[0] && chs[0].updated_at, walks.length, phs.length]);
+          if (sig === lastCloudUpdatedAt) return;
+          lastCloudUpdatedAt = sig;
+
+          state.parentTitle = fam.parent_title || state.parentTitle;
+          state.childName = fam.child_name || state.childName;
+          state.pet = { type: fam.pet_type || 'dog', name: fam.pet_name || '콩이' };
+          state.startDate = fam.start_date || todayKey;
+          state.childStatus = { status: fam.child_status || '출근 완료', time: '' };
+          state.seenByChild = { date: fam.seen_date || '', time: fam.seen_time || '' };
+          state.settings.inactivityHours = fam.inactivity_hours || 24;
+          state.lastParentActivityAt = fam.last_parent_activity_at || state.lastParentActivityAt;
+
+          const todayLogs = (logs || []).filter(l => l.log_date === todayKey);
+          const todayMedMap = {};
+          const todayRtMap = {};
+          let todayCond = { status: '', time: '' };
+          todayLogs.forEach(l => {
+            if (l.log_type === 'med') todayMedMap[l.ref_id] = l.log_time;
+            else if (l.log_type === 'routine') todayRtMap[l.ref_id] = l.log_time;
+            else if (l.log_type === 'condition') todayCond = { status: l.label.replace(/^컨디션:\s*/, ''), time: l.log_time };
+          });
+
+          state.meds = (meds || []).map(m => ({
+            id: m.id, name: m.name, timing: m.timing, schedule: m.schedule || '매일',
+            daysLeft: m.days_left, done: !!todayMedMap[m.id], doneTime: todayMedMap[m.id] || ''
+          }));
+          state.routines = (rts || []).map(r => ({
+            id: r.id, title: r.title, category: r.category, type: r.type,
+            done: !!todayRtMap[r.id], doneTime: todayRtMap[r.id] || ''
+          }));
+          state.condition = todayCond;
+          state.timeline = todayLogs.map(l => ({ id: l.id, time: l.log_time, icon: l.icon || '🐾', text: l.label }));
+
+          // Rebuild dailyHistory by date
+          const hist = {};
+          (logs || []).forEach(l => {
+            if (!hist[l.log_date]) hist[l.log_date] = { stamps: 0, pct: 0, meds: [] };
+            if (l.log_type === 'med' || l.log_type === 'routine' || l.log_type === 'hospital') hist[l.log_date].stamps += 1;
+            if (l.log_type === 'med') hist[l.log_date].meds.push({ name: l.label.replace(/ 복용 완료$/, ''), timing: '', done: true, doneTime: l.log_time });
+          });
+          state.dailyHistory = hist;
+
+          state.events = (evs || []).map(e => ({
+            id: e.id, type: e.type, title: e.title, date: e.event_date, time: e.event_time,
+            repeat: e.repeat_rule || '없음', place: e.place || '', visited: !!e.visited,
+            visitedTime: e.visited_time || '', memo: e.memo || ''
+          }));
+
+          state.messages = (msgs || []).map(m => ({
+            id: m.id, from: m.sender_role, sender: m.sender_name, emoji: m.emoji, text: m.body, time: m.sent_time
+          }));
+
+          if (Array.isArray(chs) && chs.length) {
+            const c = chs[0];
+            state.challenge = {
+              active: true, title: c.title, reward: c.reward, periodDays: c.period_days,
+              targetStamps: c.target_stamps, currentStamps: c.current_stamps,
+              completed: !!c.completed, kept: !!c.kept, keptPhoto: c.kept_photo_url || ''
+            };
+          }
+
+          let totalSteps = 0, pToday = 0, cToday = 0;
+          (walks || []).forEach(w => {
+            totalSteps += (w.steps || 0);
+            if (w.log_date === todayKey) {
+              if (w.walker_role === 'child') cToday += (w.steps || 0);
+              else pToday += (w.steps || 0);
             }
+          });
+          state.walk.totalFamilySteps = totalSteps;
+          state.walk.parentStepsToday = pToday;
+          state.walk.childStepsToday = cToday;
+
+          state.photos = (phs || []).map(p => ({
+            id: p.id, title: p.title, memo: p.memo || '', dateLabel: p.date_label, src: p.image_url
+          }));
+
+          if (!document.getElementById('modalBackdrop').classList.contains('open')) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+            render(true);
           }
         } catch (e) {}
       }
 
-      function saveState(skipCloud) {
+      function saveState() {
         syncTodayHistory();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-        if (!skipCloud && familyId) {
-          clearTimeout(syncPushTimer);
-          syncPushTimer = setTimeout(() => { pushCloud(); }, 350);
-        }
       }
 
       /* ===================== DOMAIN HELPERS ===================== */
@@ -1834,7 +1975,9 @@
         if (!familyId) {
           familyId = generateFamilyId();
           try { localStorage.setItem(FAMILY_KEY, familyId); } catch (e) {}
-          pushCloud();
+          seedInitialFamilyInCloud();
+        } else {
+          syncFamilyRow();
         }
         const base = (window.location.href && window.location.href.startsWith('http'))
           ? window.location.origin + window.location.pathname
@@ -1936,7 +2079,9 @@
           const repeat = document.getElementById('evRepeat').value;
           const place = document.getElementById('evPlace').value.trim();
           if (!title || !date) return;
-          state.events.push({ id: 'ev_' + Date.now(), type, title, date, time, repeat, place, visited: false, visitedTime: '', memo: '' });
+          const newEv = { id: 'ev_' + Date.now(), type, title, date, time, repeat, place, visited: false, visitedTime: '', memo: '' };
+          state.events.push(newEv);
+          sbUpsert('hospital_events', { id: newEv.id, family_id: familyId, type, title, event_date: date, event_time: time, repeat_rule: repeat, place, visited: false, visited_time: '', memo: '' });
           state.selectedDate = date;
           closeModal();
           render();
@@ -1981,7 +2126,7 @@
           e.preventDefault();
           const name = document.getElementById('mName').value.trim();
           if (!name) return;
-          state.meds.push({
+          const newMed = {
             id: 'm_' + Date.now(),
             name,
             timing: document.getElementById('mTiming').value,
@@ -1989,7 +2134,9 @@
             daysLeft: parseInt(document.getElementById('mDays').value, 10) || 30,
             done: false,
             doneTime: ''
-          });
+          };
+          state.meds.push(newMed);
+          sbUpsert('medications', { id: newMed.id, family_id: familyId, name: newMed.name, timing: newMed.timing, schedule: newMed.schedule, days_left: newMed.daysLeft });
           closeModal();
           render();
           showToast('💊 ' + name + '을(를) 등록했어요.');
@@ -2018,7 +2165,9 @@
           const title = document.getElementById('rTitle').value.trim();
           const type = document.getElementById('rType').value;
           if (!title) return;
-          state.routines.push({ id: 'r_' + Date.now(), title, category: type === 'walk' ? '산책' : '생활 습관', type, done: false, doneTime: '' });
+          const newRt = { id: 'r_' + Date.now(), title, category: type === 'walk' ? '산책' : '생활 습관', type, done: false, doneTime: '' };
+          state.routines.push(newRt);
+          sbUpsert('routines', { id: newRt.id, family_id: familyId, title: newRt.title, category: newRt.category, type: newRt.type });
           closeModal();
           render();
           showToast('🐾 새 루틴을 등록했어요.');
@@ -2040,6 +2189,7 @@
         document.getElementById('visitMemoForm').addEventListener('submit', (e) => {
           e.preventDefault();
           ev.memo = document.getElementById('vMemoText').value.trim();
+          sbPatch('hospital_events', 'id=eq.' + encodeURIComponent(ev.id), { memo: ev.memo });
           closeModal();
           render();
           showToast('진료 메모를 저장했어요.');
@@ -2084,6 +2234,7 @@
             kept: false,
             keptPhoto: ''
           };
+          syncChallengeRow();
           closeModal();
           render();
           showToast('🏆 새 가족 약속이 시작되었어요!');
@@ -2092,6 +2243,7 @@
 
       function openPhotoUploadModal(forPromise) {
         let imgData = '';
+        let imgBlob = null;
         openModal(forPromise ? '📸 약속 지켰어요 인증' : '📷 사진 남기기', `
           <form id="photoUploadForm">
             <div class="form-group">
@@ -2124,32 +2276,41 @@
               c.height = Math.round(img.height * s);
               c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
               imgData = c.toDataURL('image/jpeg', 0.72);
+              c.toBlob((b) => { imgBlob = b; }, 'image/jpeg', 0.75);
             };
             img.src = ev.target.result;
           };
           reader.readAsDataURL(file);
         });
-        document.getElementById('photoUploadForm').addEventListener('submit', (e) => {
+        document.getElementById('photoUploadForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          let finalUrl = imgData;
+          if (imgBlob && familyId) {
+            const uploaded = await sbUploadPhoto(imgBlob, 'photo_' + Date.now() + '.jpg');
+            if (uploaded) finalUrl = uploaded;
+          }
           if (forPromise) {
             state.challenge.kept = true;
-            if (imgData) state.challenge.keptPhoto = imgData;
+            if (finalUrl) state.challenge.keptPhoto = finalUrl;
+            syncChallengeRow();
             closeModal();
             render();
             showToast('🎉 가족 약속을 멋지게 지켰어요!');
             return;
           }
-          if (!imgData) { showToast('사진을 먼저 선택해 주세요.'); return; }
-          state.photos.unshift({
+          if (!finalUrl) { showToast('사진을 먼저 선택해 주세요.'); return; }
+          const newPh = {
             id: 'ph_' + Date.now(),
             title: document.getElementById('pTitle').value.trim() || '오늘의 사진',
             memo: document.getElementById('pMemo').value.trim(),
             dateLabel: formatShortMD(todayKey) + ' ' + formatNowTime(),
-            src: imgData
-          });
+            src: finalUrl
+          };
+          state.photos.unshift(newPh);
+          sbUpsert('photos', { id: newPh.id, family_id: familyId, title: newPh.title, memo: newPh.memo, date_label: newPh.dateLabel, image_url: newPh.src });
           closeModal();
           render();
-          showToast('📷 사진을 기록했어요.');
+          showToast('📷 사진을 안전하게 저장했어요.');
         });
       }
 
@@ -2207,6 +2368,7 @@
           localStorage.setItem(FAMILY_KEY, familyId);
         } catch (err) {}
         document.getElementById('onboardingGate').classList.remove('open');
+        seedInitialFamilyInCloud();
         render();
         startPolling();
         showToast('🐾 발도장이 시작되었어요!');
@@ -2221,34 +2383,48 @@
           const m = state.meds.find(x => x.id === t.dataset.id);
           if (!m) return;
           m.done = !m.done;
+          const logId = 'med_' + todayKey + '_' + m.id;
           if (m.done) {
             m.doneTime = formatNowTime();
             if (m.daysLeft > 0) m.daysLeft -= 1;
             addTimelineEntry('💊', `${m.name} 복용 완료`);
             awardStamp();
+            sbUpsert('daily_logs', { id: logId, family_id: familyId, log_date: todayKey, log_time: m.doneTime, log_type: 'med', ref_id: m.id, icon: '💊', label: `${m.name} 복용 완료` });
+            sbPatch('medications', 'id=eq.' + encodeURIComponent(m.id), { days_left: m.daysLeft });
+            syncChallengeRow();
+            syncFamilyRow();
             popPaw('🐾');
             showToast(`🐾 ${m.name} 발도장 꾹!`);
           } else {
             m.doneTime = '';
             m.daysLeft += 1;
+            sbDelete('daily_logs', 'id=eq.' + encodeURIComponent(logId));
+            sbPatch('medications', 'id=eq.' + encodeURIComponent(m.id), { days_left: m.daysLeft });
           }
           render();
         } else if (a === 'toggle-routine') {
           const r = state.routines.find(x => x.id === t.dataset.id);
           if (!r) return;
           r.done = !r.done;
+          const logId = 'rt_' + todayKey + '_' + r.id;
           if (r.done) {
             r.doneTime = formatNowTime();
-            addTimelineEntry(r.type === 'walk' ? '🚶' : '💧', `${r.title} 완료`);
+            const ic = r.type === 'walk' ? '🚶' : '💧';
+            addTimelineEntry(ic, `${r.title} 완료`);
             awardStamp();
+            sbUpsert('daily_logs', { id: logId, family_id: familyId, log_date: todayKey, log_time: r.doneTime, log_type: 'routine', ref_id: r.id, icon: ic, label: `${r.title} 완료` });
             if (r.type === 'walk') {
               state.walk.parentStepsToday += 2000;
               state.walk.totalFamilySteps += 2000;
+              sbUpsert('walk_logs', { id: 'wk_' + Date.now(), family_id: familyId, log_date: todayKey, walker_role: 'parent', steps: 2000 });
             }
+            syncChallengeRow();
+            syncFamilyRow();
             popPaw('🐾');
             showToast(`🐾 ${r.title} 발도장 꾹!`);
           } else {
             r.doneTime = '';
+            sbDelete('daily_logs', 'id=eq.' + encodeURIComponent(logId));
           }
           render();
         } else if (a === 'mark-hospital-visited') {
@@ -2258,21 +2434,29 @@
           ev.visitedTime = formatNowTime();
           addTimelineEntry('🏥', `${ev.title} 다녀왔어요`);
           awardStamp();
+          sbPatch('hospital_events', 'id=eq.' + encodeURIComponent(ev.id), { visited: true, visited_time: ev.visitedTime });
+          sbUpsert('daily_logs', { id: 'hosp_' + ev.id, family_id: familyId, log_date: todayKey, log_time: ev.visitedTime, log_type: 'hospital', ref_id: ev.id, icon: '🏥', label: `${ev.title} 다녀왔어요` });
+          syncChallengeRow();
+          syncFamilyRow();
           popPaw('🐾');
           render();
           showToast('🏥 병원 방문을 가족에게 알렸어요!');
         } else if (a === 'set-condition') {
           state.condition = { status: t.dataset.val, time: formatNowTime() };
           addTimelineEntry('😊', `컨디션: ${t.dataset.val}`);
+          sbUpsert('daily_logs', { id: 'cond_' + todayKey, family_id: familyId, log_date: todayKey, log_time: state.condition.time, log_type: 'condition', ref_id: 'condition', icon: '😊', label: `컨디션: ${t.dataset.val}` });
+          syncFamilyRow();
           render();
           showToast(`오늘 컨디션(${t.dataset.val})을 남겼어요.`);
         } else if (a === 'mark-seen') {
           state.seenByChild = { date: todayKey, time: formatNowTime() };
+          syncFamilyRow();
           render();
           showToast(`👀 ${state.parentTitle} 화면에 ‘봤어요’를 남겼어요!`);
         } else if (a === 'set-child-status') {
           if (state.childStatus.status === t.dataset.val) return;
           state.childStatus = { status: t.dataset.val, time: formatNowTime() };
+          syncFamilyRow();
           render();
           showToast(`내 상태(${t.dataset.val})를 공유했어요.`);
         } else if (a === 'send-emoji') {
@@ -2285,14 +2469,16 @@
           }
           lastRepeatKey = rk;
           lastRepeatAt = Date.now();
-          state.messages.push({
+          const newMsg = {
             id: 'msg_' + Date.now(),
             from: deviceRole,
             sender: deviceRole === 'child' ? state.childName : state.parentTitle,
             emoji,
             text,
             time: formatNowTime()
-          });
+          };
+          state.messages.push(newMsg);
+          sbUpsert('messages', { id: newMsg.id, family_id: familyId, sender_role: newMsg.from, sender_name: newMsg.sender, emoji: newMsg.emoji, body: newMsg.text, sent_time: newMsg.time });
           popPaw(emoji);
           render();
           showToast(`${state.pet.name}가 안부를 배달했어요!`);
@@ -2314,6 +2500,7 @@
           openAddEventModal();
         } else if (a === 'delete-event') {
           state.events = state.events.filter(x => x.id !== t.dataset.id);
+          sbDelete('hospital_events', 'id=eq.' + encodeURIComponent(t.dataset.id));
           render();
           showToast('일정을 삭제했어요.');
         } else if (a === 'open-visit-memo') {
@@ -2324,15 +2511,18 @@
           const m = state.meds.find(x => x.id === t.dataset.id);
           if (!m) return;
           m.daysLeft += 30;
+          sbPatch('medications', 'id=eq.' + encodeURIComponent(m.id), { days_left: m.daysLeft });
           render();
           showToast(`💊 ${m.name} 30일분을 추가했어요.`);
         } else if (a === 'delete-med') {
           state.meds = state.meds.filter(x => x.id !== t.dataset.id);
+          sbDelete('medications', 'id=eq.' + encodeURIComponent(t.dataset.id));
           render();
         } else if (a === 'open-add-routine') {
           openAddRoutineModal();
         } else if (a === 'delete-routine') {
           state.routines = state.routines.filter(x => x.id !== t.dataset.id);
+          sbDelete('routines', 'id=eq.' + encodeURIComponent(t.dataset.id));
           render();
         } else if (a === 'open-add-photo') {
           openPhotoUploadModal(false);
@@ -2342,6 +2532,7 @@
           openPhotoUploadModal(true);
         } else if (a === 'extend-challenge') {
           state.challenge.periodDays += 7;
+          syncChallengeRow();
           render();
           showToast('약속 기간을 7일 넉넉하게 연장했어요!');
         } else if (a === 'add-steps') {
@@ -2349,6 +2540,7 @@
           if (deviceRole === 'child') state.walk.childStepsToday += add;
           else state.walk.parentStepsToday += add;
           state.walk.totalFamilySteps += add;
+          sbUpsert('walk_logs', { id: 'wk_' + Date.now(), family_id: familyId, log_date: todayKey, walker_role: deviceRole || 'parent', steps: add });
           popPaw('🐾');
           render();
           showToast(`🐾 ${add.toLocaleString()}보를 함께 걷기에 보탰어요!`);
@@ -2369,6 +2561,7 @@
             if (deviceRole === 'child') state.walk.childStepsToday += v;
             else state.walk.parentStepsToday += v;
             state.walk.totalFamilySteps += v;
+            sbUpsert('walk_logs', { id: 'wk_' + Date.now(), family_id: familyId, log_date: todayKey, walker_role: deviceRole || 'parent', steps: v });
             closeModal();
             render();
             showToast(`🐾 ${v.toLocaleString()}보를 보탰어요!`);
@@ -2405,6 +2598,7 @@
             state.parentTitle = document.getElementById('peParent').value.trim() || '엄마';
             state.childName = document.getElementById('peChild').value.trim() || '지영';
             state.pet.name = document.getElementById('pePetName').value.trim() || '콩이';
+            syncFamilyRow();
             closeModal();
             render();
             showToast('설정을 저장했어요.');
