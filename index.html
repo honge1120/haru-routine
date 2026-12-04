@@ -495,6 +495,9 @@
       border-radius: 14px;
       gap: 4px;
     }
+    .sub-tabs.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
     .sub-tab-btn {
       border: none;
       background: transparent;
@@ -1442,9 +1445,16 @@
           state.walk.parentStepsToday = pToday;
           state.walk.childStepsToday = cToday;
 
-          state.photos = (phs || []).map(p => ({
-            id: p.id, title: p.title, memo: p.memo || '', dateLabel: p.date_label, src: p.image_url
-          }));
+          state.photos = (phs || []).map(p => {
+            const idStr = String(p.id || '');
+            const urlStr = String(p.image_url || '');
+            const isAudio = idStr.includes('_aud_') || urlStr.startsWith('data:audio/') || /\.(m4a|mp3|wav|ogg|aac|webm)(\?|$)/i.test(urlStr);
+            const creatorRole = idStr.includes('_child_') ? 'child' : 'parent';
+            return {
+              id: p.id, title: p.title, memo: p.memo || '', dateLabel: p.date_label,
+              src: p.image_url, mediaType: isAudio ? 'audio' : 'image', createdBy: creatorRole
+            };
+          });
 
           if (!document.getElementById('modalBackdrop').classList.contains('open')) {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
@@ -1911,27 +1921,63 @@
         const photosHtml = `
           <section class="card">
             <div class="card-header">
-              <h2 class="card-title">${ico('camera', 20)} 진료 안내문 · 하루 사진</h2>
-              <button type="button" class="mini-btn primary" data-action="open-add-photo">+ 사진 남기기</button>
+              <h2 class="card-title">${ico('camera', 20)} 검진 결과 · 사진 · 음성 기록</h2>
+              <button type="button" class="mini-btn primary" data-action="open-add-photo">+ 사진·음성 추가</button>
             </div>
-            ${state.photos.length ? state.photos.map(p => `
-              <div style="margin-bottom:14px;border:1px solid var(--border);border-radius:16px;overflow:hidden;">
-                <img src="${p.src}" alt="${escapeHtml(p.title)}" style="width:100%;height:180px;object-fit:cover;display:block;" />
-                <div style="padding:12px;">
-                  <div style="font-weight:800;font-size:15px;">${escapeHtml(p.title)}</div>
-                  <div class="card-sub">${escapeHtml(p.dateLabel)}${p.memo ? ' · ' + escapeHtml(p.memo) : ''}</div>
+            ${state.photos.length ? state.photos.map(p => {
+              const creatorRole = p.createdBy || (String(p.id || '').includes('_child_') ? 'child' : 'parent');
+              const creatorName = creatorRole === 'child' ? state.childName : state.parentTitle;
+              const isAudio = p.mediaType === 'audio' || String(p.id || '').includes('_aud_') || String(p.src || '').startsWith('data:audio/');
+              const canManage = creatorRole === (deviceRole || 'parent');
+              return `
+                <div style="margin-bottom:14px;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;background:#FAFBFC;">
+                  ${isAudio ? `
+                    <div style="padding:14px 14px 6px;background:#F5F3FF;">
+                      <audio controls preload="metadata" src="${p.src}" style="width:100%;height:42px;"></audio>
+                    </div>
+                  ` : `
+                    <img src="${p.src}" alt="${escapeHtml(p.title)}" style="width:100%;max-height:220px;object-fit:cover;display:block;background:#E5E8EB;" />
+                  `}
+                  <div style="padding:13px 14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <span class="pill-badge ${creatorRole === 'child' ? 'pill-blue' : 'pill-emerald'}" style="padding:2px 8px;font-size:11.5px;">${escapeHtml(creatorName)} 등록</span>
+                        <span class="pill-badge pill-gray" style="padding:2px 8px;font-size:11.5px;">${isAudio ? '🎙️ 음성' : '📷 사진'}</span>
+                      </div>
+                      ${canManage ? `
+                        <div style="display:flex;gap:5px;">
+                          <button type="button" class="mini-btn" style="padding:5px 10px;min-height:30px;font-size:12px;" data-action="edit-photo" data-id="${p.id}">수정</button>
+                          <button type="button" class="mini-btn" style="padding:5px 10px;min-height:30px;font-size:12px;color:var(--coral);" data-action="delete-photo" data-id="${p.id}">삭제</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div style="font-weight:800;font-size:calc(15px * var(--fs-scale));margin-bottom:3px;">${escapeHtml(p.title)}</div>
+                    <div class="card-sub">${escapeHtml(p.dateLabel)}${p.memo ? ' · ' + escapeHtml(p.memo) : ''}</div>
+                  </div>
                 </div>
-              </div>
-            `).join('') : '<p class="card-sub">아직 남긴 사진이 없어요. 처방전, 진료 안내문, 산책 사진을 남겨보세요.</p>'}
+              `;
+            }).join('') : '<p class="card-sub">아직 등록된 검진 사진이나 음성 파일이 없어요. 부모님과 자녀 모두 올리고 함께 확인할 수 있어요.</p>'}
           </section>
         `;
+
+        if (isChild) {
+          const curSub = state.recordSubTab || 'calendar';
+          return `
+            <div class="sub-tabs cols-3">
+              <button type="button" class="sub-tab-btn ${curSub === 'calendar' ? 'active' : ''}" data-action="record-subtab" data-val="calendar">건강 달력</button>
+              <button type="button" class="sub-tab-btn ${curSub === 'photos' ? 'active' : ''}" data-action="record-subtab" data-val="photos">사진·음성 (${state.photos.length})</button>
+              <button type="button" class="sub-tab-btn ${curSub === 'extra' ? 'active' : ''}" data-action="record-subtab" data-val="extra">약·루틴 관리</button>
+            </div>
+            ${curSub === 'calendar' ? calendarHtml : (curSub === 'photos' ? photosHtml : remoteSetupHtml)}
+          `;
+        }
 
         return `
           <div class="sub-tabs">
             <button type="button" class="sub-tab-btn ${isCal ? 'active' : ''}" data-action="record-subtab" data-val="calendar">건강 달력</button>
-            <button type="button" class="sub-tab-btn ${!isCal ? 'active' : ''}" data-action="record-subtab" data-val="extra">${isChild ? '약·루틴 원격 등록' : '사진 기록 (' + state.photos.length + ')'}</button>
+            <button type="button" class="sub-tab-btn ${!isCal ? 'active' : ''}" data-action="record-subtab" data-val="photos">사진·음성 (${state.photos.length})</button>
           </div>
-          ${isCal ? calendarHtml : (isChild ? remoteSetupHtml : photosHtml)}
+          ${isCal ? calendarHtml : photosHtml}
         `;
       }
 
@@ -2361,41 +2407,60 @@
       }
 
       function openPhotoUploadModal(forPromise) {
-        let imgData = '';
-        let imgBlob = null;
-        openModal(forPromise ? '📸 약속 지켰어요 인증' : '📷 사진 남기기', `
+        let mediaData = '';
+        let mediaBlob = null;
+        let mediaType = 'image';
+        let fileExt = 'jpg';
+        openModal(forPromise ? '📸 약속 지켰어요 인증' : '📷 검진 사진 · 🎙️ 음성 파일 올리기', `
           <form id="photoUploadForm">
             <div class="form-group">
-              <label class="form-label" for="pFile">사진 선택 (카메라 · 앨범)</label>
-              <input id="pFile" class="form-input" type="file" accept="image/*" />
+              <label class="form-label" for="pFile">${forPromise ? '인증 사진 선택' : '사진 또는 음성 파일 선택 (검진표·처방전·녹음)'}</label>
+              <input id="pFile" class="form-input" type="file" accept="${forPromise ? 'image/*' : 'image/*,audio/*'}" />
             </div>
+            <div id="mediaPreviewBox" style="margin-bottom:12px;"></div>
             ${forPromise ? '' : `
               <div class="form-group">
                 <label class="form-label" for="pTitle">제목</label>
-                <input id="pTitle" class="form-input" type="text" value="오늘의 기록" required />
+                <input id="pTitle" class="form-input" type="text" placeholder="예: 내과 검진 결과지, 의사 선생님 설명 녹음" required />
               </div>
               <div class="form-group">
-                <label class="form-label" for="pMemo">짧은 메모</label>
-                <input id="pMemo" class="form-input" type="text" placeholder="처방전, 진료 안내문, 산책 풍경 등" />
+                <label class="form-label" for="pMemo">함께 볼 메모 (선택)</label>
+                <input id="pMemo" class="form-input" type="text" placeholder="예: 혈압 수치 정상, 다음 달 재검사" />
               </div>
             `}
-            <button type="submit" class="full-btn">${forPromise ? '약속 지켰어요 완료' : '사진 저장하기'}</button>
+            <button type="submit" class="full-btn">${forPromise ? '약속 지켰어요 완료' : '가족과 함께 보기 저장'}</button>
           </form>
         `);
         document.getElementById('pFile').addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
+          const prevBox = document.getElementById('mediaPreviewBox');
+          if (file.type && file.type.startsWith('audio/')) {
+            mediaType = 'audio';
+            mediaBlob = file;
+            fileExt = (file.name.split('.').pop() || 'm4a').toLowerCase().replace(/[^a-z0-9]/g, '') || 'm4a';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              mediaData = ev.target.result;
+              prevBox.innerHTML = `<div style="padding:10px;border-radius:12px;background:#F5F3FF;border:1px solid #DDD6FE;"><div style="font-size:12.5px;font-weight:700;color:#6D28D9;margin-bottom:6px;">🎙️ ${escapeHtml(file.name)}</div><audio controls src="${mediaData}" style="width:100%;height:40px;"></audio></div>`;
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+          mediaType = 'image';
+          fileExt = 'jpg';
           const reader = new FileReader();
           reader.onload = (ev) => {
             const img = new Image();
             img.onload = () => {
               const c = document.createElement('canvas');
-              const s = Math.min(1, 560 / img.width);
+              const s = Math.min(1, 720 / img.width);
               c.width = Math.round(img.width * s);
               c.height = Math.round(img.height * s);
               c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-              imgData = c.toDataURL('image/jpeg', 0.72);
-              c.toBlob((b) => { imgBlob = b; }, 'image/jpeg', 0.75);
+              mediaData = c.toDataURL('image/jpeg', 0.78);
+              c.toBlob((b) => { mediaBlob = b; }, 'image/jpeg', 0.78);
+              prevBox.innerHTML = `<img src="${mediaData}" alt="미리보기" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />`;
             };
             img.src = ev.target.result;
           };
@@ -2403,9 +2468,9 @@
         });
         document.getElementById('photoUploadForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          let finalUrl = imgData;
-          if (imgBlob && familyId) {
-            const uploaded = await sbUploadPhoto(imgBlob, 'photo_' + Date.now() + '.jpg');
+          let finalUrl = mediaData;
+          if (mediaBlob && familyId) {
+            const uploaded = await sbUploadPhoto(mediaBlob, (mediaType === 'audio' ? 'audio_' : 'photo_') + Date.now() + '.' + fileExt);
             if (uploaded) finalUrl = uploaded;
           }
           if (forPromise) {
@@ -2417,19 +2482,55 @@
             showToast('🎉 가족 약속을 멋지게 지켰어요!');
             return;
           }
-          if (!finalUrl) { showToast('사진을 먼저 선택해 주세요.'); return; }
+          if (!finalUrl) { showToast('사진이나 음성 파일을 먼저 선택해 주세요.'); return; }
+          const roleTag = deviceRole === 'child' ? 'child' : 'parent';
+          const typeTag = mediaType === 'audio' ? 'aud' : 'img';
           const newPh = {
-            id: 'ph_' + Date.now(),
-            title: document.getElementById('pTitle').value.trim() || '오늘의 사진',
+            id: (familyId ? familyId + '_' : '') + 'ph_' + roleTag + '_' + typeTag + '_' + Date.now(),
+            title: document.getElementById('pTitle').value.trim() || (mediaType === 'audio' ? '진료 음성 기록' : '검진 사진 기록'),
             memo: document.getElementById('pMemo').value.trim(),
             dateLabel: formatShortMD(todayKey) + ' ' + formatNowTime(),
-            src: finalUrl
+            src: finalUrl,
+            mediaType: mediaType,
+            createdBy: roleTag
           };
           state.photos.unshift(newPh);
           sbUpsert('photos', { id: newPh.id, family_id: familyId, title: newPh.title, memo: newPh.memo, date_label: newPh.dateLabel, image_url: newPh.src });
           closeModal();
           render();
-          showToast('📷 사진을 안전하게 저장했어요.');
+          showToast(mediaType === 'audio' ? '🎙️ 음성 기록을 가족과 공유했어요.' : '📷 사진 기록을 가족과 공유했어요.');
+        });
+      }
+
+      function openEditPhotoModal(photoId) {
+        const p = state.photos.find(x => x.id === photoId);
+        if (!p) return;
+        const creatorRole = p.createdBy || (String(p.id || '').includes('_child_') ? 'child' : 'parent');
+        if (creatorRole !== (deviceRole || 'parent')) {
+          showToast('본인이 등록한 기록만 수정할 수 있어요.');
+          return;
+        }
+        openModal('✏️ 기록 제목 · 메모 수정', `
+          <form id="editPhotoForm">
+            <div class="form-group">
+              <label class="form-label" for="epTitle">제목</label>
+              <input id="epTitle" class="form-input" type="text" value="${escapeHtml(p.title)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="epMemo">메모</label>
+              <input id="epMemo" class="form-input" type="text" value="${escapeHtml(p.memo || '')}" placeholder="함께 볼 메모를 입력해 주세요" />
+            </div>
+            <button type="submit" class="full-btn">수정 저장하기</button>
+          </form>
+        `);
+        document.getElementById('editPhotoForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          p.title = document.getElementById('epTitle').value.trim() || p.title;
+          p.memo = document.getElementById('epMemo').value.trim();
+          sbPatch('photos', 'id=eq.' + encodeURIComponent(p.id), { title: p.title, memo: p.memo });
+          closeModal();
+          render();
+          showToast('기록을 수정했어요.');
         });
       }
 
@@ -2652,6 +2753,20 @@
           render();
         } else if (a === 'open-add-photo') {
           openPhotoUploadModal(false);
+        } else if (a === 'edit-photo') {
+          openEditPhotoModal(t.dataset.id);
+        } else if (a === 'delete-photo') {
+          const p = state.photos.find(x => x.id === t.dataset.id);
+          if (!p) return;
+          const creatorRole = p.createdBy || (String(p.id || '').includes('_child_') ? 'child' : 'parent');
+          if (creatorRole !== (deviceRole || 'parent')) {
+            showToast('본인이 등록한 기록만 삭제할 수 있어요.');
+            return;
+          }
+          state.photos = state.photos.filter(x => x.id !== p.id);
+          sbDelete('photos', 'id=eq.' + encodeURIComponent(p.id));
+          render();
+          showToast('기록을 삭제했어요.');
         } else if (a === 'open-new-challenge') {
           openNewChallengeModal();
         } else if (a === 'open-keep-promise') {
