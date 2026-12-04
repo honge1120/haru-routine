@@ -1413,7 +1413,8 @@
           state.events = (evs || []).map(e => ({
             id: e.id, type: e.type, title: e.title, date: e.event_date, time: e.event_time,
             repeat: e.repeat_rule || '없음', place: e.place || '', visited: !!e.visited,
-            visitedTime: e.visited_time || '', memo: e.memo || ''
+            visitedTime: e.visited_time || '', memo: e.memo || '',
+            createdBy: String(e.id || '').includes('_ev_child_') ? 'child' : 'parent'
           }));
 
           state.messages = (msgs || []).map(m => ({
@@ -1827,22 +1828,31 @@
               <h2 class="card-title">${ico('hospital', 19)} ${formatShortMD(state.selectedDate)} 일정 · 기록</h2>
               <button type="button" class="mini-btn primary" data-action="open-add-event">+ 병원·일정 등록</button>
             </div>
-            ${selEvents.length ? selEvents.map(ev => `
-              <div class="task-row" style="margin-bottom:8px;background:#FFF5F5;border-color:#FECDD3;">
-                <div class="row-left">
-                  <div class="row-icon" style="background:#FFE4E6;">${ico(ev.type === 'hospital' ? 'hospital' : 'pill', 22)}</div>
-                  <div class="row-text">
-                    <div class="row-title">${escapeHtml(ev.title)} ${ev.repeat && ev.repeat !== '없음' ? `<span class="pill-badge pill-coral" style="padding:2px 7px;font-size:11px;">${escapeHtml(ev.repeat)}</span>` : ''}</div>
-                    <div class="row-sub">${escapeHtml(ev.time)}${ev.place ? ' · ' + escapeHtml(ev.place) : ''}${ev.visited ? ' · ✓ 다녀옴' : ''}</div>
-                    ${ev.memo ? `<div class="row-sub" style="color:var(--emerald-dark);font-weight:700;">메모: ${escapeHtml(ev.memo)}</div>` : ''}
+            ${selEvents.length ? selEvents.map(ev => {
+              const creatorRole = ev.createdBy || (String(ev.id || '').includes('_ev_child_') ? 'child' : 'parent');
+              const creatorName = creatorRole === 'child' ? state.childName : state.parentTitle;
+              const canDelete = creatorRole === (deviceRole || 'parent');
+              return `
+                <div class="task-row" style="margin-bottom:8px;background:#FFF5F5;border-color:#FECDD3;">
+                  <div class="row-left">
+                    <div class="row-icon" style="background:#FFE4E6;">${ico(ev.type === 'hospital' ? 'hospital' : 'pill', 22)}</div>
+                    <div class="row-text">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:3px;">
+                        <span class="pill-badge ${creatorRole === 'child' ? 'pill-blue' : 'pill-emerald'}" style="padding:2px 8px;font-size:11.5px;">${escapeHtml(creatorName)} 등록</span>
+                        ${ev.repeat && ev.repeat !== '없음' ? `<span class="pill-badge pill-coral" style="padding:2px 7px;font-size:11.5px;">${escapeHtml(ev.repeat)}</span>` : ''}
+                      </div>
+                      <div class="row-title">${escapeHtml(ev.title)}</div>
+                      <div class="row-sub">${escapeHtml(ev.time)}${ev.place ? ' · ' + escapeHtml(ev.place) : ''}${ev.visited ? ' · ✓ 다녀옴' : ''}</div>
+                      ${ev.memo ? `<div class="row-sub" style="color:var(--emerald-dark);font-weight:700;">메모: ${escapeHtml(ev.memo)}</div>` : ''}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-shrink:0;">
+                    <button type="button" class="mini-btn" data-action="open-visit-memo" data-id="${ev.id}">메모</button>
+                    ${canDelete ? `<button type="button" class="mini-btn" style="color:var(--coral);" data-action="delete-event" data-id="${ev.id}">삭제</button>` : ''}
                   </div>
                 </div>
-                <div style="display:flex;gap:6px;flex-shrink:0;">
-                  <button type="button" class="mini-btn" data-action="open-visit-memo" data-id="${ev.id}">메모</button>
-                  <button type="button" class="mini-btn" style="color:var(--coral);" data-action="delete-event" data-id="${ev.id}">삭제</button>
-                </div>
-              </div>
-            `).join('') : '<p class="card-sub">이 날 등록된 병원·일정이 없어요.</p>'}
+              `;
+            }).join('') : '<p class="card-sub">이 날 등록된 병원·일정이 없어요.</p>'}
             ${selHist && selHist.meds ? `
               <div style="margin-top:12px;padding-top:12px;border-top:1px solid #F2F4F6;">
                 <div class="card-sub" style="font-weight:800;margin-bottom:8px;">복약 기록 (발도장 ${selHist.stamps}개)</div>
@@ -2171,7 +2181,8 @@
           const repeat = document.getElementById('evRepeat').value;
           const place = document.getElementById('evPlace').value.trim();
           if (!title || !date) return;
-          const newEv = { id: 'ev_' + Date.now(), type, title, date, time, repeat, place, visited: false, visitedTime: '', memo: '' };
+          const roleTag = deviceRole === 'child' ? 'child' : 'parent';
+          const newEv = { id: (familyId ? familyId + '_' : '') + 'ev_' + roleTag + '_' + Date.now(), type, title, date, time, repeat, place, visited: false, visitedTime: '', memo: '', createdBy: roleTag };
           state.events.push(newEv);
           sbUpsert('hospital_events', { id: newEv.id, family_id: familyId, type, title, event_date: date, event_time: time, repeat_rule: repeat, place, visited: false, visited_time: '', memo: '' });
           state.selectedDate = date;
@@ -2607,6 +2618,13 @@
         } else if (a === 'open-add-event') {
           openAddEventModal();
         } else if (a === 'delete-event') {
+          const ev = state.events.find(x => x.id === t.dataset.id);
+          if (!ev) return;
+          const creatorRole = ev.createdBy || (String(ev.id || '').includes('_ev_child_') ? 'child' : 'parent');
+          if (creatorRole !== (deviceRole || 'parent')) {
+            showToast('본인이 등록한 일정만 삭제할 수 있어요.');
+            return;
+          }
           state.events = state.events.filter(x => x.id !== t.dataset.id);
           sbDelete('hospital_events', 'id=eq.' + encodeURIComponent(t.dataset.id));
           render();
