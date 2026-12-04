@@ -1628,7 +1628,10 @@
           <section class="card">
             <div class="card-header">
               <h2 class="card-title">${ico('walk', 20)} 오늘의 작은 루틴</h2>
-              <span class="pill-badge pill-blue">${state.routines.filter(r => r.done).length} / ${state.routines.length}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="pill-badge pill-blue">${state.routines.filter(r => r.done).length} / ${state.routines.length}</span>
+                <button type="button" class="mini-btn blue" data-action="open-add-routine">+ 추가</button>
+              </div>
             </div>
             <div class="item-list">
               ${state.routines.map(r => `
@@ -2233,8 +2236,18 @@
       }
 
       function openAddRoutineModal() {
-        openModal('루틴 원격 등록', `
+        const modalHeadTitle = deviceRole === 'child' ? '루틴 원격 등록' : '새 루틴 만들기';
+        openModal(modalHeadTitle, `
           <form id="addRoutineForm">
+            <div class="form-group">
+              <label class="form-label">자주 쓰는 루틴 (눌러서 바로 채우기)</label>
+              <div class="chip-row" id="rtPresetChips">
+                <button type="button" class="chip-opt" data-rt-title="아침 스트레칭 10분" data-rt-type="walk">🧘 아침 스트레칭</button>
+                <button type="button" class="chip-opt" data-rt-title="동네 산책 20분" data-rt-type="walk">🚶 동네 산책</button>
+                <button type="button" class="chip-opt" data-rt-title="따뜻한 물 한 잔" data-rt-type="check">💧 물 한 잔</button>
+                <button type="button" class="chip-opt" data-rt-title="혈압 재기" data-rt-type="check">❤️ 혈압 재기</button>
+              </div>
+            </div>
             <div class="form-group">
               <label class="form-label" for="rTitle">루틴 이름</label>
               <input id="rTitle" class="form-input" type="text" placeholder="예: 아침 스트레칭 10분" required />
@@ -2246,20 +2259,26 @@
                 <option value="walk">산책 · 운동</option>
               </select>
             </div>
-            <button type="submit" class="full-btn">루틴 등록하기</button>
+            <button type="submit" class="full-btn">루틴 추가하기</button>
           </form>
         `);
+        document.querySelectorAll('#rtPresetChips .chip-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('rTitle').value = btn.dataset.rtTitle;
+            document.getElementById('rType').value = btn.dataset.rtType;
+          });
+        });
         document.getElementById('addRoutineForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const title = document.getElementById('rTitle').value.trim();
           const type = document.getElementById('rType').value;
           if (!title) return;
-          const newRt = { id: 'r_' + Date.now(), title, category: type === 'walk' ? '산책' : '생활 습관', type, done: false, doneTime: '' };
+          const newRt = { id: (familyId ? familyId + '_' : '') + 'r_' + Date.now(), title, category: type === 'walk' ? '산책' : '생활 습관', type, done: false, doneTime: '' };
           state.routines.push(newRt);
           sbUpsert('routines', { id: newRt.id, family_id: familyId, title: newRt.title, category: newRt.category, type: newRt.type });
           closeModal();
           render();
-          showToast('🐾 새 루틴을 등록했어요.');
+          showToast('🐾 새 루틴을 추가했어요.');
         });
       }
 
