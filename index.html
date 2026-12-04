@@ -1170,40 +1170,115 @@
 
       /* ===================== CLOUD SYNC (Normalized 9 Tables + Storage) ===================== */
       let cloudConnected = false;
+      let lastSyncError = '';
+      let lastSyncTimeLabel = '';
+      let familyRowEnsured = false;
 
       async function sbFetch(path, options) {
         const opts = Object.assign({ method: 'GET' }, options || {});
-        opts.headers = Object.assign({ 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, opts.headers || {});
+        opts.headers = Object.assign({
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        }, opts.headers || {});
         const res = await fetch(SUPABASE_URL + path, opts);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          lastSyncError = 'HTTP ' + res.status + (txt ? ' ' + txt.slice(0, 80) : '');
+          cloudConnected = false;
+          throw new Error(lastSyncError);
+        }
+        cloudConnected = true;
+        lastSyncError = '';
+        lastSyncTimeLabel = formatNowTime();
         const ct = res.headers.get('content-type') || '';
         return ct.includes('application/json') ? res.json() : null;
       }
 
-      function sbUpsert(table, row) {
-        if (!familyId) return Promise.resolve();
-        return sbFetch('/rest/v1/' + table, {
-          method: 'POST',
-          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify(row)
-        }).then(() => { cloudConnected = true; }).catch(() => {});
+      async function ensureFamilyRow() {
+        if (!familyId) {
+          familyId = generateFamilyId();
+          try { localStorage.setItem(FAMILY_KEY, familyId); } catch (e) {}
+        }
+        if (familyRowEnsured) return true;
+        try {
+          await sbFetch('/rest/v1/families', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({
+              id: familyId,
+              parent_title: state.parentTitle,
+              child_name: state.childName,
+              pet_type: state.pet.type,
+              pet_name: state.pet.name,
+              start_date: state.startDate || todayKey,
+              child_status: state.childStatus.status || '출근 완료',
+              seen_date: state.seenByChild.date || '',
+              seen_time: state.seenByChild.time || '',
+              inactivity_hours: state.settings.inactivityHours || 24,
+              last_parent_activity_at: state.lastParentActivityAt || new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            })
+          });
+          familyRowEnsured = true;
+          return true;
+        } catch (e) {
+          return false;
+        }
       }
 
-      function sbPatch(table, query, patch) {
-        if (!familyId) return Promise.resolve();
-        return sbFetch('/rest/v1/' + table + '?' + query, {
-          method: 'PATCH',
-          headers: { 'Prefer': 'return=minimal' },
-          body: JSON.stringify(patch)
-        }).then(() => { cloudConnected = true; }).catch(() => {});
+      async function sbUpsert(table, row) {
+        if (!familyId) return;
+        if (table !== 'families') await ensureFamilyRow();
+        try {
+          await sbFetch('/rest/v1/' + table, {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify(row)
+          });
+          if (table !== 'families') {
+            await sbFetch('/rest/v1/families?id=eq.' + encodeURIComponent(familyId), {
+              method: 'PATCH',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({ updated_at: new Date().toISOString() })
+            });
+          }
+        } catch (e) {}
       }
 
-      function sbDelete(table, query) {
-        if (!familyId) return Promise.resolve();
-        return sbFetch('/rest/v1/' + table + '?' + query, {
-          method: 'DELETE',
-          headers: { 'Prefer': 'return=minimal' }
-        }).then(() => { cloudConnected = true; }).catch(() => {});
+      async function sbPatch(table, query, patch) {
+        if (!familyId) return;
+        if (table !== 'families') await ensureFamilyRow();
+        try {
+          await sbFetch('/rest/v1/' + table + '?' + query, {
+            method: 'PATCH',
+            headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify(patch)
+          });
+          if (table !== 'families') {
+            await sbFetch('/rest/v1/families?id=eq.' + encodeURIComponent(familyId), {
+              method: 'PATCH',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({ updated_at: new Date().toISOString() })
+            });
+          }
+        } catch (e) {}
+      }
+
+      async function sbDelete(table, query) {
+        if (!familyId) return;
+        try {
+          await sbFetch('/rest/v1/' + table + '?' + query, {
+            method: 'DELETE',
+            headers: { 'Prefer': 'return=minimal' }
+          });
+          if (table !== 'families') {
+            await sbFetch('/rest/v1/families?id=eq.' + encodeURIComponent(familyId), {
+              method: 'PATCH',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({ updated_at: new Date().toISOString() })
+            });
+          }
+        } catch (e) {}
       }
 
       async function sbUploadPhoto(blob, filename) {
@@ -1227,21 +1302,8 @@
       }
 
       async function syncFamilyRow() {
-        if (!familyId) return;
-        await sbUpsert('families', {
-          id: familyId,
-          parent_title: state.parentTitle,
-          child_name: state.childName,
-          pet_type: state.pet.type,
-          pet_name: state.pet.name,
-          start_date: state.startDate || todayKey,
-          child_status: state.childStatus.status || '출근 완료',
-          seen_date: state.seenByChild.date || '',
-          seen_time: state.seenByChild.time || '',
-          inactivity_hours: state.settings.inactivityHours || 24,
-          last_parent_activity_at: state.lastParentActivityAt || new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        });
+        familyRowEnsured = false;
+        await ensureFamilyRow();
       }
 
       async function syncChallengeRow() {
@@ -1262,16 +1324,29 @@
       }
 
       async function seedInitialFamilyInCloud() {
-        if (!familyId) return;
-        await syncFamilyRow();
+        if (!familyId) {
+          familyId = generateFamilyId();
+          try { localStorage.setItem(FAMILY_KEY, familyId); } catch (e) {}
+        }
+        // Scope default IDs with familyId so multiple families never collide on PK
+        state.meds.forEach(m => {
+          if (!m.id.startsWith(familyId + '_')) m.id = familyId + '_' + m.id;
+        });
+        state.routines.forEach(r => {
+          if (!r.id.startsWith(familyId + '_')) r.id = familyId + '_' + r.id;
+        });
+        const ok = await ensureFamilyRow();
+        if (!ok) return;
         await Promise.all([
           ...state.meds.map(m => sbUpsert('medications', { id: m.id, family_id: familyId, name: m.name, timing: m.timing, schedule: m.schedule || '매일', days_left: m.daysLeft })),
           ...state.routines.map(r => sbUpsert('routines', { id: r.id, family_id: familyId, title: r.title, category: r.category, type: r.type })),
+          ...state.events.map(ev => sbUpsert('hospital_events', { id: ev.id, family_id: familyId, type: ev.type, title: ev.title, event_date: ev.date, event_time: ev.time, repeat_rule: ev.repeat || '없음', place: ev.place || '', visited: !!ev.visited, visited_time: ev.visitedTime || '', memo: ev.memo || '' })),
+          ...state.messages.map(m => sbUpsert('messages', { id: m.id, family_id: familyId, sender_role: m.from, sender_name: m.sender, emoji: m.emoji, body: m.text, sent_time: m.time })),
           syncChallengeRow()
         ]);
       }
 
-      async function pullCloud() {
+      async function pullCloud(force) {
         if (!familyId) return;
         try {
           const fid = encodeURIComponent(familyId);
@@ -1287,11 +1362,14 @@
             sbFetch('/rest/v1/photos?family_id=eq.' + fid + '&order=created_at.desc&select=*')
           ]);
 
-          if (!Array.isArray(fams) || !fams.length) return;
-          cloudConnected = true;
+          if (!Array.isArray(fams) || !fams.length) {
+            await seedInitialFamilyInCloud();
+            return;
+          }
+          familyRowEnsured = true;
           const fam = fams[0];
-          const sig = JSON.stringify([fam.updated_at, meds.length, rts.length, logs.length, evs.length, msgs.length, chs[0] && chs[0].updated_at, walks.length, phs.length]);
-          if (sig === lastCloudUpdatedAt) return;
+          const sig = JSON.stringify([fam, meds, rts, logs, evs, msgs, chs, walks, phs]);
+          if (!force && sig === lastCloudUpdatedAt) return;
           lastCloudUpdatedAt = sig;
 
           state.parentTitle = fam.parent_title || state.parentTitle;
@@ -1324,7 +1402,6 @@
           state.condition = todayCond;
           state.timeline = todayLogs.map(l => ({ id: l.id, time: l.log_time, icon: l.icon || '🐾', text: l.label }));
 
-          // Rebuild dailyHistory by date
           const hist = {};
           (logs || []).forEach(l => {
             if (!hist[l.log_date]) hist[l.log_date] = { stamps: 0, pct: 0, meds: [] };
@@ -1944,7 +2021,7 @@
 
         const isChild = deviceRole === 'child';
         const rolePill = document.getElementById('rolePill');
-        rolePill.textContent = isChild ? escapeHtml(state.childName) + ' (자녀)' : escapeHtml(state.parentTitle);
+        rolePill.textContent = isChild ? state.childName + ' (자녀)' : state.parentTitle;
         rolePill.classList.toggle('child', isChild);
         document.getElementById('secondTabLabel').textContent = isChild ? '달력' : '기록';
 
@@ -1986,13 +2063,25 @@
         const inviteUrl = base + '?family=' + encodeURIComponent(familyId) + '&role=' + targetRole;
         const targetLabel = targetRole === 'parent' ? state.parentTitle : state.childName;
 
-        openModal('💌 가족 초대 링크 보내기', `
-          <p class="card-sub" style="margin-bottom:14px;">아래 초대 링크를 카카오톡으로 보내면, <strong>${escapeHtml(targetLabel)}</strong> 폰에서 링크를 한 번 눌러 바로 연결됩니다.</p>
-          <div style="background:#F6F8FA;border:1px solid var(--border);border-radius:14px;padding:12px;font-size:13px;word-break:break-all;margin-bottom:14px;">${escapeHtml(inviteUrl)}</div>
-          <button type="button" id="copyInviteUrlBtn" class="full-btn">💌 초대 링크 복사하기</button>
+        seedInitialFamilyInCloud();
+        openModal('💌 가족 연결 · 초대 링크', `
+          <div style="padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:13px;font-weight:700;background:${cloudConnected ? '#ECFDF5' : '#FFF1F2'};color:${cloudConnected ? '#065F46' : '#BE123C'};">
+            ${cloudConnected ? '🟢 실시간 가족 동기화 연결됨' + (lastSyncTimeLabel ? ' (' + lastSyncTimeLabel + ')' : '') : '⚠️ 동기화 확인 중' + (lastSyncError ? ' (' + escapeHtml(lastSyncError) + ')' : '')}
+          </div>
+          <p class="card-sub" style="margin-bottom:12px;">아래 초대 링크를 카카오톡으로 보내면, <strong>${escapeHtml(targetLabel)}</strong> 폰에서 링크를 한 번 눌러 바로 같은 가족으로 연결됩니다.</p>
+          <div style="background:#F6F8FA;border:1px solid var(--border);border-radius:14px;padding:12px;font-size:13px;word-break:break-all;margin-bottom:12px;">${escapeHtml(inviteUrl)}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="copyInviteUrlBtn" class="full-btn">💌 초대 링크 복사하기</button>
+            <button type="button" id="forceSyncNowBtn" class="full-btn soft">🔄 지금 바로 최신 데이터 불러오기</button>
+          </div>
         `);
         document.getElementById('copyInviteUrlBtn').addEventListener('click', () => {
           copyText('[발도장] 우리 가족 발도장에 초대해요 🐾\n' + inviteUrl, '초대 링크를 복사했어요! 카카오톡에 붙여넣어 보내세요.');
+        });
+        document.getElementById('forceSyncNowBtn').addEventListener('click', async () => {
+          await pullCloud(true);
+          closeModal();
+          showToast(cloudConnected ? '🟢 최신 가족 데이터를 불러왔어요!' : '연결 상태를 확인해 주세요.');
         });
       }
 
@@ -2383,7 +2472,7 @@
           const m = state.meds.find(x => x.id === t.dataset.id);
           if (!m) return;
           m.done = !m.done;
-          const logId = 'med_' + todayKey + '_' + m.id;
+          const logId = familyId + '_med_' + todayKey + '_' + m.id;
           if (m.done) {
             m.doneTime = formatNowTime();
             if (m.daysLeft > 0) m.daysLeft -= 1;
@@ -2406,7 +2495,7 @@
           const r = state.routines.find(x => x.id === t.dataset.id);
           if (!r) return;
           r.done = !r.done;
-          const logId = 'rt_' + todayKey + '_' + r.id;
+          const logId = familyId + '_rt_' + todayKey + '_' + r.id;
           if (r.done) {
             r.doneTime = formatNowTime();
             const ic = r.type === 'walk' ? '🚶' : '💧';
@@ -2435,7 +2524,7 @@
           addTimelineEntry('🏥', `${ev.title} 다녀왔어요`);
           awardStamp();
           sbPatch('hospital_events', 'id=eq.' + encodeURIComponent(ev.id), { visited: true, visited_time: ev.visitedTime });
-          sbUpsert('daily_logs', { id: 'hosp_' + ev.id, family_id: familyId, log_date: todayKey, log_time: ev.visitedTime, log_type: 'hospital', ref_id: ev.id, icon: '🏥', label: `${ev.title} 다녀왔어요` });
+          sbUpsert('daily_logs', { id: familyId + '_hosp_' + ev.id, family_id: familyId, log_date: todayKey, log_time: ev.visitedTime, log_type: 'hospital', ref_id: ev.id, icon: '🏥', label: `${ev.title} 다녀왔어요` });
           syncChallengeRow();
           syncFamilyRow();
           popPaw('🐾');
@@ -2444,7 +2533,7 @@
         } else if (a === 'set-condition') {
           state.condition = { status: t.dataset.val, time: formatNowTime() };
           addTimelineEntry('😊', `컨디션: ${t.dataset.val}`);
-          sbUpsert('daily_logs', { id: 'cond_' + todayKey, family_id: familyId, log_date: todayKey, log_time: state.condition.time, log_type: 'condition', ref_id: 'condition', icon: '😊', label: `컨디션: ${t.dataset.val}` });
+          sbUpsert('daily_logs', { id: familyId + '_cond_' + todayKey, family_id: familyId, log_date: todayKey, log_time: state.condition.time, log_type: 'condition', ref_id: 'condition', icon: '😊', label: `컨디션: ${t.dataset.val}` });
           syncFamilyRow();
           render();
           showToast(`오늘 컨디션(${t.dataset.val})을 남겼어요.`);
@@ -2621,8 +2710,12 @@
       if (!deviceRole) {
         document.getElementById('onboardingGate').classList.add('open');
       } else {
+        if (!familyId) {
+          familyId = generateFamilyId();
+          try { localStorage.setItem(FAMILY_KEY, familyId); } catch (e) {}
+        }
         render(true);
-        if (familyId) pullCloud().then(() => startPolling());
+        pullCloud(true).then(() => startPolling());
       }
     })();
   </script>
